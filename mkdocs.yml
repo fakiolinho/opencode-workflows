@@ -1,0 +1,56 @@
+site_name: opencode-workflows
+site_description: Reusable oc run and oc fix GitHub Actions
+site_url: https://fakiolinho.github.io/opencode-workflows/
+repo_url: https://github.com/fakiolinho/opencode-workflows
+repo_name: fakiolinho/opencode-workflows
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.expand
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: cyan
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: cyan
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+nav:
+  - Home: index.md
+  - Architecture: architecture.md
+  - Contract: contract.md
+  - Security: security.md
+  - Operations: operations.md
+  - Migration: migration.md
+  - FAQ: faq.md
+  - Recipes:
+      - Rust: recipes/rust.md
+      - PHP: recipes/php.md
+      - JavaScript: recipes/javascript.md
+      - React: recipes/react.md
+      - Nuxt: recipes/nuxt.md
+      - Next.js: recipes/nextjs.md
+      - Python: recipes/python.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.superfences
+
+extra_css:
+  - stylesheets/extra.css

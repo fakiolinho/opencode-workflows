@@ -1,0 +1,157 @@
+name: OpenCode fix
+description: Run an on-demand oc fix loop with a repo gate and resolved threads.
+
+inputs:
+  model:
+    description: OpenCode model
+    required: false
+    default: openrouter/deepseek/deepseek-v4.1-flash-1017
+  mentions:
+    description: Trigger phrase for the upstream action
+    required: false
+    default: oc fix
+  github-token:
+    description: Optional token with checks/PR/issues permissions
+    required: false
+    default: ""
+  openrouter-api-key:
+    description: OpenRouter API key
+    required: true
+  policy-file:
+    description: Repo-local fix policy appended to the prompt
+    required: false
+    default: .github/opencode-policy.md
+  extra-prompt:
+    description: Extra repo-specific fix instructions
+    required: false
+    default: ""
+  gate-script:
+    description: Repo-owned gate script
+    required: false
+    default: scripts/opencode-gate.sh
+  setup-command:
+    description: Optional command to run after checking out the PR branch (for example dependency install and migrations)
+    required: false
+    default: ""
+  require-write-access:
+    description: Require the commenter to have write access
+    required: false
+    default: "true"
+  allowed-users:
+    description: Comma-separated users allowed to trigger the action
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Check who may trigger the fix
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token || github.token }}
+        AUTHOR: ${{ github.event.comment.user.login }}
+      run: |
+        bash "${{ github.action_path }}/../scripts/check-permission.sh" \
+          "$AUTHOR" "${{ inputs.require-write-access }}" "${{ inputs.allowed-users }}"
+
+    - name: Acknowledge comment
+      continue-on-error: true
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token || github.token }}
+        EVENT: ${{ github.event_name }}
+        COMMENT_ID: ${{ github.event.comment.id }}
+      run: |
+        if [ "$EVENT" = "pull_request_review_comment" ]; then
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pulls/comments/${COMMENT_ID}/reactions" -f content=eyes >/dev/null
+        else
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/comments/${COMMENT_ID}/reactions" -f content=eyes >/dev/null
+        fi
+
+    - name: Check out the pull request branch
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token || github.token }}
+        PR: ${{ github.event.issue.number || github.event.pull_request.number }}
+      run: |
+        base=$(gh pr view "$PR" --json baseRepositoryOwner --jq .baseRepositoryOwner.login)
+        head=$(gh pr view "$PR" --json headRepositoryOwner --jq .headRepositoryOwner.login)
+        if [ "$base" != "$head" ]; then
+          echo "::error::oc fix supports same-repository pull requests only (${head} -> ${base})." >&2
+          exit 1
+        fi
+        branch=$(gh pr view "$PR" --json headRefName --jq .headRefName)
+        git fetch origin "$branch:refs/remotes/origin/$branch"
+        git checkout -B "$branch" "origin/$branch"
+        git branch --set-upstream-to="origin/$branch" "$branch"
+
+    - name: Start fix check
+      id: check
+      continue-on-error: true
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token || github.token }}
+      run: |
+        bash "${{ github.action_path }}/../scripts/start-check.sh" \
+          "oc fix" "OpenCode fix" "Addressing the review comments..." \
+          "${{ github.event.issue.number || github.event.pull_request.number }}"
+
+    - name: Run repository setup
+      if: inputs.setup-command != ''
+      shell: bash
+      env:
+        SETUP_COMMAND: ${{ inputs.setup-command }}
+      run: bash -euo pipefail -c "$SETUP_COMMAND"
+
+    - name: Configure git
+      shell: bash
+      run: |
+        git config --global user.name "github-actions[bot]"
+        git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+    - name: Install the pre-commit gate
+      shell: bash
+      run: |
+        bash "${{ github.action_path }}/../scripts/install-gate.sh" "${{ inputs.gate-script }}"
+
+    - name: Build fix prompt
+      shell: bash
+      env:
+        POLICY_FILE: ${{ inputs.policy-file }}
+        EXTRA_PROMPT: ${{ inputs.extra-prompt }}
+        GATE_SCRIPT: ${{ inputs.gate-script }}
+      run: |
+        {
+          echo "OPENCODE_PROMPT<<OPENCODE_PROMPT_EOF"
+          python3 "${{ github.action_path }}/../scripts/render-prompt.py" fix \
+            "${{ github.event.issue.number || github.event.pull_request.number }}" \
+            "${{ github.repository }}" \
+            "8" \
+            "$POLICY_FILE"
+          echo "OPENCODE_PROMPT_EOF"
+        } >> "$GITHUB_ENV"
+
+    - name: Run OpenCode fix
+      id: opencode
+      uses: anomalyco/opencode/github@77fc88c8ade8e5a620ebbe1197f3a572d29ae91a
+      env:
+        OPENROUTER_API_KEY: ${{ inputs.openrouter-api-key }}
+        GITHUB_TOKEN: ${{ inputs.github-token || github.token }}
+        OPENCODE_GATE_SCRIPT: ${{ inputs.gate-script }}
+      with:
+        model: ${{ inputs.model }}
+        use_github_token: true
+        mentions: ${{ inputs.mentions }}
+        prompt: ${{ env.OPENCODE_PROMPT }}
+
+    - name: Complete fix check
+      if: always() && steps.check.outputs.id != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token || github.token }}
+        JOB_STATUS: ${{ steps.opencode.outcome }}
+      run: |
+        bash "${{ github.action_path }}/../scripts/complete-check.sh" \
+          "oc fix" "${{ steps.check.outputs.id }}" "${{ steps.check.outputs.sha }}" \
+          "${{ github.event.issue.number || github.event.pull_request.number }}" \
+          "$JOB_STATUS"

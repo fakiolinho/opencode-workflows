@@ -1,2 +1,175 @@
 # opencode-workflows
-Reusable oc run / oc fix GitHub Actions for Rust, PHP, JavaScript, React, Nuxt, Next.js and Python
+
+[![CI](https://github.com/fakiolinho/opencode-workflows/actions/workflows/ci.yml/badge.svg)](https://github.com/fakiolinho/opencode-workflows/actions/workflows/ci.yml)
+[![Docs](https://github.com/fakiolinho/opencode-workflows/actions/workflows/site.yml/badge.svg)](https://fakiolinho.github.io/opencode-workflows/)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+
+Reusable `oc run` and `oc fix` GitHub Actions for our repositories.
+
+Docs: **https://fakiolinho.github.io/opencode-workflows/**
+
+- `oc run` reviews the pull request diff, posts inline findings and an `oc review` check.
+- `oc fix` works through the review threads one at a time, runs the repo gate, commits, replies with links and resolves each thread.
+
+The upstream agent is [`anomalyco/opencode/github`](https://github.com/anomalyco/opencode/tree/latest/github), pinned by SHA. This repository is the policy and UX layer around it.
+
+## Architecture
+
+```text
+anomalyco/opencode/github@<sha>       engine: agent, GitHub context, commit/push
+              ↑
+fakiolinho/opencode-workflows         harness: checks, prompts, gates, threads
+  review/action.yml
+  fix/action.yml
+              ↑
+your repo                             policy: services, toolchain, gate, rules
+  .github/workflows/opencode-review.yml
+  .github/opencode-policy.md
+  scripts/opencode-gate.sh
+```
+
+The wrapper never replaces the engine. It adds the parts the engine does not provide:
+
+- access control
+- `oc review` / `oc fix` check runs
+- repo-local review/fix policy
+- a pre-commit gate
+- the workflow-edit guard
+- per-thread commit → reply with links → resolve
+- a linked final summary
+
+## Quick start
+
+1. Copy an example workflow from [`examples/`](examples/):
+   - [Rust](examples/rust/opencode-review.yml)
+   - [PHP/Laravel](examples/php/opencode-review.yml)
+   - [JavaScript](examples/javascript/opencode-review.yml)
+   - [React](examples/react/opencode-review.yml)
+   - [Nuxt](examples/nuxt/opencode-review.yml)
+   - [Next.js](examples/nextjs/opencode-review.yml)
+   - [Python](examples/python/opencode-review.yml)
+
+   Put it at `.github/workflows/opencode-review.yml`.
+
+2. Add `scripts/opencode-gate.sh` from the same example. This is the repo’s definition of “passing”.
+
+3. Add `.github/opencode-policy.md` with the repo-specific review/fix rules. See [`examples/opencode-policy.example.md`](examples/opencode-policy.example.md).
+
+4. Add the `OPENROUTER_API_KEY` repository or organisation secret.
+
+5. Comment `oc run` on a pull request, then `oc fix` after the review.
+
+The caller keeps its services, toolchain setup and gate. The action keeps the common behavior.
+
+## Actions
+
+### `review`
+
+```yaml
+- uses: fakiolinho/opencode-workflows/review@v0.1.0
+  with:
+    openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
+    policy-file: .github/opencode-policy.md
+```
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `model` | `openrouter/deepseek/deepseek-v4.1-flash-1017` | OpenCode model |
+| `mentions` | `oc run` | Trigger phrase |
+| `github-token` | `github.token` | Optional PAT/App token |
+| `openrouter-api-key` | required | OpenRouter key |
+| `policy-file` | `.github/opencode-policy.md` | Repo review policy |
+| `extra-prompt` | empty | Extra review instructions |
+| `max-comments` | `8` | Maximum inline findings |
+| `require-write-access` | `true` | Require the commenter to have write access |
+| `allowed-users` | empty | Comma-separated allowed users |
+
+### `fix`
+
+```yaml
+- uses: fakiolinho/opencode-workflows/fix@v0.1.0
+  with:
+    openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
+    gate-script: scripts/opencode-gate.sh
+    setup-command: npm ci
+    policy-file: .github/opencode-policy.md
+```
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `model` | same as review | OpenCode model |
+| `mentions` | `oc fix` | Trigger phrase |
+| `github-token` | `github.token` | Optional PAT/App token |
+| `openrouter-api-key` | required | OpenRouter key |
+| `policy-file` | `.github/opencode-policy.md` | Repo fix policy |
+| `extra-prompt` | empty | Extra fix instructions |
+| `gate-script` | `scripts/opencode-gate.sh` | Pre-commit and final gate |
+| `setup-command` | empty | Runs after the PR branch checkout, before the agent |
+| `require-write-access` | `true` | Require the commenter to have write access |
+| `allowed-users` | empty | Comma-separated allowed users |
+
+## Gate script contract
+
+`scripts/opencode-gate.sh` runs from the repository root and must exit non-zero on failure.
+
+- `OPENCODE_GATE_MODE=pre-commit` is used by the pre-commit hook. Use staged files.
+- `OPENCODE_GATE_MODE=final` is used before the agent finishes. Run the full or PR-scoped gate.
+
+The hook also blocks `.github/workflows/**` changes. Workflow edits stay with the maintainer.
+
+## Policy file
+
+`.github/opencode-policy.md` is appended to both prompts. Use it for repo rules such as:
+
+- where logic belongs
+- tests required for behaviour changes
+- customer-facing wording
+- files or directories to ignore
+
+See [`examples/opencode-policy.example.md`](examples/opencode-policy.example.md).
+
+## Required permissions
+
+Caller jobs:
+
+```yaml
+review:
+  permissions:
+    checks: write
+    contents: read
+    pull-requests: write
+    issues: write
+
+fix:
+  permissions:
+    checks: write
+    contents: write
+    pull-requests: write
+    issues: write
+```
+
+`oc fix` supports same-repository pull requests only in v0.1. Fork PRs are read-only and do not get secrets.
+
+## Docs
+
+The documentation site is https://fakiolinho.github.io/opencode-workflows/. It is
+built from this `docs/` directory with MkDocs Material by the `site` workflow.
+Enable GitHub Pages from the `gh-pages` branch if the site is not live yet.
+
+- [Architecture](docs/architecture.md)
+- [Contract](docs/contract.md)
+- [Security](docs/security.md)
+- [Operations](docs/operations.md)
+- [Migration](docs/migration.md)
+- [FAQ](docs/faq.md)
+- Recipes: [Rust](docs/recipes/rust.md), [PHP](docs/recipes/php.md), [JavaScript](docs/recipes/javascript.md), [React](docs/recipes/react.md), [Nuxt](docs/recipes/nuxt.md), [Next.js](docs/recipes/nextjs.md), [Python](docs/recipes/python.md)
+
+## Versioning
+
+- `v0.1.0` is the first release.
+- Pin `@v0.1.0` or a commit SHA in production.
+- The upstream `anomalyco/opencode/github` is pinned by SHA in both actions.
+
+## Licence
+
+MIT.

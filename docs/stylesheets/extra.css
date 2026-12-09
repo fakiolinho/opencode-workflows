@@ -1,0 +1,28 @@
+:root {
+  --oc-accent: #0f766e;
+}
+
+.hero {
+  padding: 1.2rem 1.4rem;
+  margin: 1rem 0 1.6rem;
+  border-left: 4px solid var(--oc-accent);
+  border-radius: 0 12px 12px 0;
+  background: color-mix(in srgb, var(--oc-accent) 8%, transparent);
+  font-size: 1.05rem;
+}
+
+.grid.cards > ul {
+  gap: 0.8rem;
+}
+
+.grid.cards > ul > li {
+  border-radius: 14px;
+}
+
+.grid.cards > ul > li > hr {
+  margin: 0.6rem 0;
+}
+
+.md-button {
+  margin-right: 0.4rem;
+}

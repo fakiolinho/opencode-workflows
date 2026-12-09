@@ -1,0 +1,59 @@
+# Architecture
+
+```text
+anomalyco/opencode/github@<sha>       engine
+              ↑
+fakiolinho/opencode-workflows         harness
+  review/action.yml
+  fix/action.yml
+              ↑
+repo caller workflow                  policy
+  services, toolchain, gate, rules
+```
+
+## Engine
+
+The upstream action owns the OpenCode session, GitHub event context, comments,
+commit/push and authentication. We pin it by SHA in both composite actions. Do
+not fork it.
+
+## Harness
+
+The composite actions add what the engine does not provide:
+
+- collaborator/allowlist check
+- comment reaction
+- `oc review` / `oc fix` check runs
+- shared prompt skeleton and repo policy injection
+- pre-commit gate and workflow-edit guard
+- per-thread commit → reply with links → resolve
+- linked final summary
+
+## Policy
+
+The caller keeps:
+
+- job permissions and timeouts
+- `services` (Postgres/Redis/etc.)
+- toolchain setup
+- `scripts/opencode-gate.sh`
+- `.github/opencode-policy.md`
+- the repo’s review/fix rules
+
+## `oc run`
+
+1. Commenter triggers `oc run`.
+2. The wrapper checks access, reacts, starts `oc review`.
+3. The engine reviews the diff and posts inline findings.
+4. The wrapper completes the check.
+5. The engine posts the linked summary.
+
+## `oc fix`
+
+1. Commenter triggers `oc fix`.
+2. The wrapper checks access, checks out the PR head, runs `setup-command`,
+   installs the gate and starts `oc fix`.
+3. The engine works through unresolved threads one at a time.
+4. Each fix is gated by the pre-commit hook, committed, pushed, replied to and
+   resolved.
+5. The wrapper completes the check on the new head.

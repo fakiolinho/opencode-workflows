@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install actionlint
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash | bash
+          mapfile -t examples < <(find examples -name '*.yml' -print)
+          ./actionlint -color "${examples[@]}"
+      - name: Validate composite actions
+        run: |
+          npx -y @action-validator/cli review/action.yml
+          npx -y @action-validator/cli fix/action.yml
+      - name: Shellcheck
+        run: shellcheck scripts/*.sh examples/*/opencode-gate.sh
+      - name: Python syntax
+        run: python3 -m py_compile scripts/render-prompt.py
+      - name: YAML syntax
+        run: |
+          python3 - <<'PY'
+          import glob
+          import yaml
+
+          for path in glob.glob("**/*.yml", recursive=True):
+              with open(path, encoding="utf-8") as handle:
+                  yaml.safe_load(handle)
+          print("yaml ok")
+          PY

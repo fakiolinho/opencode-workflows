@@ -1,0 +1,14 @@
+# Changelog
+
+## [0.1.0] - 2026-12-09
+
+### Added
+
+- `review` composite action for `oc run`: access check, reaction, `oc review`
+  check, shared prompt, policy file, inline findings and linked summary.
+- `fix` composite action for `oc fix`: PR branch checkout, optional setup
+  command, pre-commit gate, workflow-edit guard, per-thread commit/reply/resolve
+  and `oc fix` check.
+- Examples for Rust, PHP/Laravel, JavaScript, React, Nuxt, Next.js and Python.
+- Contract, architecture, security, operations, migration and FAQ docs.
+- CI for actionlint, shellcheck and YAML.

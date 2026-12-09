@@ -161,8 +161,9 @@ def main() -> int:
         try:
             resolve(thread["id"])
         except subprocess.CalledProcessError as error:
-            print(f"::error::could not resolve {thread['id']}: {error}", file=sys.stderr)
-            return 1
+            # Already resolved by the agent or a maintainer is fine.
+            print(f"::warning::could not resolve {thread['id']}: {error}")
+            continue
         print(f"resolved {thread['id']} ({where}, {reason})")
 
     if not args.dry_run:

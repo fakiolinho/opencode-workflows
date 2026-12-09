@@ -1,5 +1,5 @@
 site_name: opencode-workflows
-site_description: Reusable oc run and oc fix GitHub Actions
+site_description: Reusable OpenCode oc review and oc fix GitHub Actions
 site_url: https://fakiolinho.github.io/opencode-workflows/
 repo_url: https://github.com/fakiolinho/opencode-workflows
 repo_name: fakiolinho/opencode-workflows
@@ -39,7 +39,13 @@ nav:
   - Recipes:
       - Rust: recipes/rust.md
       - PHP: recipes/php.md
+      - Ruby on Rails: recipes/ruby-on-rails.md
+      - Django: recipes/django.md
+      - FastAPI: recipes/fastapi.md
+      - Laravel + Rust: recipes/laravel-rust.md
       - JavaScript: recipes/javascript.md
+      - TypeScript: recipes/typescript.md
+      - Vite: recipes/vite.md
       - React: recipes/react.md
       - Nuxt: recipes/nuxt.md
       - Next.js: recipes/nextjs.md

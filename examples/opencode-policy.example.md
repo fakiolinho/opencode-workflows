@@ -1,7 +1,7 @@
 # OpenCode policy
 
-This file is appended to both the `oc run` review prompt and the `oc fix` fix
-prompt. Replace these examples with the rules that matter for this repository.
+This file is appended to both the `oc review` prompt and the `oc fix` prompt.
+Replace these examples with the rules that matter for this repository.
 
 ## Review
 

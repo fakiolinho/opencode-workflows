@@ -1,10 +1,11 @@
 # opencode-workflows
 
-**Reusable `oc run` and `oc fix` GitHub Actions for every repo we ship.**
+**Reusable OpenCode `oc review` and `oc fix` GitHub Actions for every repo we ship.**
 
 <div class="hero" markdown>
 A shared harness around [`anomalyco/opencode/github`](https://github.com/anomalyco/opencode/tree/latest/github).
 The engine stays upstream; the policy, gates, checks and thread handling live here.
+`oc run` is accepted as an alias for `oc review`.
 </div>
 
 [Get started](contract.md){ .md-button .md-button--primary }
@@ -14,7 +15,7 @@ The engine stays upstream; the policy, gates, checks and thread handling live he
 
 <div class="grid cards" markdown>
 
--   **`oc run`**
+-   **`oc review`**
     ---
     Diff-only review, inline findings, an `oc review` check and a linked summary.
 
@@ -69,7 +70,7 @@ your repo                        policy + gate
 ```
 
 Copy a full caller from [the examples](https://github.com/fakiolinho/opencode-workflows/tree/main/examples)
-for Rust, PHP/Laravel, JavaScript, React, Nuxt, Next.js or Python.
+for Rust, PHP/Laravel, JavaScript, TypeScript, Vite, React, Nuxt, Next.js or Python.
 
 ## Supported stacks
 
@@ -77,7 +78,13 @@ for Rust, PHP/Laravel, JavaScript, React, Nuxt, Next.js or Python.
 | --- | --- | --- |
 | Rust | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/rust) | fmt, clippy, tests, mdBook |
 | PHP/Laravel | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/php) | php -l, phpstan, phpunit |
+| Ruby on Rails | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/ruby-on-rails) | rubocop, rails test |
+| Django | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/django) | ruff, migrations, manage.py test |
+| FastAPI | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/fastapi) | ruff, pytest |
+| Laravel + Rust | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/laravel-rust) | phpstan/phpunit + cargo |
 | JavaScript | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/javascript) | lint, test, build |
+| TypeScript | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/typescript) | lint, typecheck, test, build |
+| Vite | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/vite) | lint, typecheck, test, build |
 | React | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/react) | lint, test, build |
 | Nuxt | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/nuxt) | lint, test, build |
 | Next.js | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/nextjs) | lint, test, build |

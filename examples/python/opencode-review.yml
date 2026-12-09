@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   review:
-    if: github.event.comment.body && contains(github.event.comment.body, 'oc run') && (github.event_name == 'pull_request_review_comment' || github.event.issue.pull_request)
+    if: github.event.comment.body && (contains(github.event.comment.body, 'oc review') || contains(github.event.comment.body, 'oc run')) && (github.event_name == 'pull_request_review_comment' || github.event.issue.pull_request)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

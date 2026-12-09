@@ -4,12 +4,14 @@
 [![Docs](https://github.com/fakiolinho/opencode-workflows/actions/workflows/site.yml/badge.svg)](https://fakiolinho.github.io/opencode-workflows/)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-Reusable `oc run` and `oc fix` GitHub Actions for our repositories.
+Reusable **OpenCode** `oc review` and `oc fix` GitHub Actions for our repositories.
 
 Docs: **https://fakiolinho.github.io/opencode-workflows/**
 
-- `oc run` reviews the pull request diff, posts inline findings and an `oc review` check.
+- `oc review` reviews the pull request diff, posts inline findings and an `oc review` check.
 - `oc fix` works through the review threads one at a time, runs the repo gate, commits, replies with links and resolves each thread.
+
+`oc run` is still accepted as an alias for `oc review`.
 
 The upstream agent is [`anomalyco/opencode/github`](https://github.com/anomalyco/opencode/tree/latest/github), pinned by SHA. This repository is the policy and UX layer around it.
 
@@ -43,7 +45,13 @@ The wrapper never replaces the engine. It adds the parts the engine does not pro
 1. Copy an example workflow from [`examples/`](examples/):
    - [Rust](examples/rust/opencode-review.yml)
    - [PHP/Laravel](examples/php/opencode-review.yml)
+   - [Ruby on Rails](examples/ruby-on-rails/opencode-review.yml)
+   - [Django](examples/django/opencode-review.yml)
+   - [FastAPI](examples/fastapi/opencode-review.yml)
+   - [Laravel + Rust](examples/laravel-rust/opencode-review.yml)
    - [JavaScript](examples/javascript/opencode-review.yml)
+   - [TypeScript](examples/typescript/opencode-review.yml)
+   - [Vite](examples/vite/opencode-review.yml)
    - [React](examples/react/opencode-review.yml)
    - [Nuxt](examples/nuxt/opencode-review.yml)
    - [Next.js](examples/nextjs/opencode-review.yml)
@@ -57,7 +65,7 @@ The wrapper never replaces the engine. It adds the parts the engine does not pro
 
 4. Add the `OPENROUTER_API_KEY` repository or organisation secret.
 
-5. Comment `oc run` on a pull request, then `oc fix` after the review.
+5. Comment `oc review` on a pull request, then `oc fix` after the review.
 
 The caller keeps its services, toolchain setup and gate. The action keeps the common behavior.
 
@@ -75,7 +83,7 @@ The caller keeps its services, toolchain setup and gate. The action keeps the co
 | Input | Default | Meaning |
 | --- | --- | --- |
 | `model` | `openrouter/deepseek/deepseek-v4.1-flash-1017` | OpenCode model |
-| `mentions` | `oc run` | Trigger phrase |
+| `mentions` | `oc review,oc run` | Trigger phrases |
 | `github-token` | `github.token` | Optional PAT/App token |
 | `openrouter-api-key` | required | OpenRouter key |
 | `policy-file` | `.github/opencode-policy.md` | Repo review policy |
@@ -162,7 +170,7 @@ Enable GitHub Pages from the `gh-pages` branch if the site is not live yet.
 - [Operations](docs/operations.md)
 - [Migration](docs/migration.md)
 - [FAQ](docs/faq.md)
-- Recipes: [Rust](docs/recipes/rust.md), [PHP](docs/recipes/php.md), [JavaScript](docs/recipes/javascript.md), [React](docs/recipes/react.md), [Nuxt](docs/recipes/nuxt.md), [Next.js](docs/recipes/nextjs.md), [Python](docs/recipes/python.md)
+- Recipes: [Rust](docs/recipes/rust.md), [PHP](docs/recipes/php.md), [Ruby on Rails](docs/recipes/ruby-on-rails.md), [Django](docs/recipes/django.md), [FastAPI](docs/recipes/fastapi.md), [Laravel + Rust](docs/recipes/laravel-rust.md), [JavaScript](docs/recipes/javascript.md), [TypeScript](docs/recipes/typescript.md), [Vite](docs/recipes/vite.md), [React](docs/recipes/react.md), [Nuxt](docs/recipes/nuxt.md), [Next.js](docs/recipes/nextjs.md), [Python](docs/recipes/python.md)
 
 ## Versioning
 

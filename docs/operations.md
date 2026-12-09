@@ -6,7 +6,7 @@
 2. Copy an example workflow to `.github/workflows/opencode-review.yml`.
 3. Add `.github/opencode-policy.md`.
 4. Add `scripts/opencode-gate.sh` and make it pass on `main`.
-5. Comment `oc run` on a small PR.
+5. Comment `oc review` (or `oc run`) on a small PR.
 6. After the review, comment `oc fix`.
 7. Once green, make `oc review`/`oc fix` required checks if you want them to
    block merges.

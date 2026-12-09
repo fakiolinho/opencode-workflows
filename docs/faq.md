@@ -28,7 +28,7 @@ required only if you want a red check on findings; that is a policy decision.
 
 ### Does it work on forks?
 
-`oc run` can read a fork diff but fork PRs do not get secrets. `oc fix` supports
+`oc review` can read a fork diff but fork PRs do not get secrets. `oc fix` supports
 same-repository PRs only in v0.1.
 
 ### How do I add a new stack?

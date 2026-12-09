@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.1] - 2026-12-09
+
+### Changed
+
+- `oc review` is the primary review trigger; `oc run` remains an alias.
+- The README, docs site and examples mention OpenCode in the tagline and use
+  `oc review` in the quick start.
+- Examples for Ruby on Rails, Django, FastAPI, TypeScript, Vite and a Laravel +
+  Rust hybrid.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added

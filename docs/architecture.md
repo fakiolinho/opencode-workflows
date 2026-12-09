@@ -40,9 +40,9 @@ The caller keeps:
 - `.github/opencode-policy.md`
 - the repo’s review/fix rules
 
-## `oc run`
+## `oc review`
 
-1. Commenter triggers `oc run`.
+1. Commenter triggers `oc review` (`oc run` is an alias).
 2. The wrapper checks access, reacts, starts `oc review`.
 3. The engine reviews the diff and posts inline findings.
 4. The wrapper completes the check.

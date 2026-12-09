@@ -1,5 +1,5 @@
 name: OpenCode review
-description: Run an on-demand oc run review with inline comments and an oc review check.
+description: Run an on-demand OpenCode oc review with inline comments and an oc review check.
 
 inputs:
   model:
@@ -9,7 +9,7 @@ inputs:
   mentions:
     description: Trigger phrase for the upstream action
     required: false
-    default: oc run
+    default: oc review,oc run
   github-token:
     description: Optional token with checks/PR/issues permissions
     required: false

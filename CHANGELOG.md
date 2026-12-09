@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
 ### Added
 
 - `oc help`: posts one comment with the commands and options, and updates it

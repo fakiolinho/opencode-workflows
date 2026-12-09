@@ -40,7 +40,10 @@ coverage with `--strict`, and publishes `pq.json` to the `badges` branch.
   event data.
 - The reusable workflow is pinned by commit SHA, and the installed `pq-doctor`
   release is pinned by version.
-- The badge only says `passing` when every judged row is PQ ready.
+- The badge message is binary: `passing` only when every judged row is PQ
+  ready, otherwise `failing`. The coverage percentage is a remediation
+  metric, not a security grade, so it stays in the report and not on the
+  badge.
 - A pull request cannot update it: the publish step runs on `schedule` and
   `workflow_dispatch` only.
 

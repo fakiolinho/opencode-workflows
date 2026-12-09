@@ -21,7 +21,8 @@ Fork PRs do not receive secrets and are not supported by `oc fix` in v0.1.
 The README badge is published by
 [`fakiolinho/pq-doctor`](https://github.com/fakiolinho/pq-doctor)'s reusable
 `pq-badge.yml`, pinned by commit SHA in `.github/workflows/post-quantum.yml`.
-It probes the published docs site at 100% coverage with `--strict`.
+It probes the published docs site at 100% coverage with `--strict`, and the
+badge message is binary (`passing`/`failing`): coverage is not a grade.
 
 ## Pinning
 

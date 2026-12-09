@@ -3,10 +3,15 @@ name: post-quantum
 # Probe the published documentation and publish the shields.io badge at
 # https://raw.githubusercontent.com/fakiolinho/opencode-workflows/badges/pq.json
 # The gate is 100% coverage with --strict: any row that is not PQ ready fails.
+# The badge message is binary (passing/failing); coverage stays in the report.
 on:
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
+
+concurrency:
+  group: post-quantum-badge
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -23,3 +28,32 @@ jobs:
       min-coverage: 100
       strict: true
       version: 0.18.0
+
+  binary:
+    needs: docs
+    if: always() && needs.docs.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: badges
+      - name: Keep the badge message binary
+        shell: bash
+        run: |
+          if [ ! -f pq.json ]; then
+            echo "no badge yet"
+            exit 0
+          fi
+          jq '.message |= sub(" · [0-9]+%$"; "")' pq.json > pq.tmp
+          mv pq.tmp pq.json
+          if git diff --quiet -- pq.json; then
+            echo "badge message is already binary"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pq.json
+          git commit -m "post-quantum badge: binary message"
+          git push origin HEAD:badges

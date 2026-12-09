@@ -4,16 +4,17 @@
 
 1. Add `OPENROUTER_API_KEY` to the repository or organisation.
 2. Copy an example workflow to `.github/workflows/opencode-review.yml`.
-3. Add `.github/opencode-policy.md`.
-4. Add `scripts/opencode-gate.sh` and make it pass on `main`.
-5. Comment `oc review` (or `oc run`) on a small PR.
-6. After the review, comment `oc fix`.
-7. Once green, make `oc review`/`oc fix` required checks if you want them to
+3. Optionally copy [`examples/opencode-help.yml`](https://github.com/fakiolinho/opencode-workflows/blob/main/examples/opencode-help.yml) to `.github/workflows/opencode-help.yml` for `oc help`.
+4. Add `.github/opencode-policy.md`.
+5. Add `scripts/opencode-gate.sh` and make it pass on `main`.
+6. Comment `oc review` (or `oc run`) on a small PR.
+7. After the review, comment `oc fix`.
+8. Once green, make `oc review`/`oc fix` required checks if you want them to
    block merges.
 
 ## Upgrading
 
-- Pin `@v0.1.4` or a SHA.
+- Pin `@v0.2.0` or a SHA.
 - Read the release notes and diff before moving the tag.
 - Update all callers together if the contract changes.
 
@@ -35,6 +36,19 @@ Queue the rebase workflow: rebase onto the base, resolve, push, confirm the pull
 request is Mergeable and CI has started, then comment `oc fix` (or `oc run`)
 again. `allow-conflicting: true` bypasses the guard.
 
+### `oc fix` stops on a sync conflict
+
+The pull request was mergeable when `oc fix` started, but the base moved during
+the run. `oc fix` aborts the merge, lists the files and pushes nothing. Resolve
+the conflict on the branch, push, and comment `oc fix` again. It never resolves
+conflicts for you.
+
+### `oc fix` is behind the base again
+
+`oc fix` merges the base before the agent and again before the final check.
+The second sync only runs when the base moved; it reruns the final gate and
+pushes the merge without force. If the gate fails, nothing is pushed.
+
 ### `oc fix` cannot push
 
 The token needs `contents: write`. Workflow files are blocked by design.
@@ -52,8 +66,8 @@ The pre-commit hook blocks the commit; the agent should fix the cause.
 
 ### `setup-command` fails
 
-It runs after the PR branch checkout. Make sure services are healthy and the
-command is safe to run twice.
+It runs after the PR branch checkout and the base sync. Make sure services are
+healthy and the command is safe to run twice.
 
 ### The fix check is on the old SHA
 

@@ -1,0 +1,26 @@
+name: opencode help
+
+# Dogfood the help action on this repository. It is separate from the review
+# and fix workflow so a help request never cancels a running fix.
+on:
+  issue_comment: # zizmor: ignore[dangerous-triggers]
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  help:
+    if: github.event.comment.body && contains(github.event.comment.body, 'oc help') && (github.event_name == 'pull_request_review_comment' || github.event.issue.pull_request)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./help

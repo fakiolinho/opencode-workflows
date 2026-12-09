@@ -4,6 +4,7 @@
 
 - `fakiolinho/opencode-workflows/review@v0.1.4`
 - `fakiolinho/opencode-workflows/fix@v0.1.4`
+- `fakiolinho/opencode-workflows/help@v0.2.0`
 
 ## Caller requirements
 
@@ -13,9 +14,12 @@ The caller must:
 - check out with `fetch-depth: 0` before `fix`
 - install the toolchain and start services before `fix`
 - grant the permissions below
-- provide `OPENROUTER_API_KEY`
+- provide `OPENROUTER_API_KEY` for `review` and `fix` (not `help`)
 - provide `.github/opencode-policy.md` (optional but recommended)
 - provide `scripts/opencode-gate.sh` for `fix`
+
+`help` needs no checkout and no OpenRouter key; it only posts or updates one
+comment.
 
 ## Permissions
 
@@ -31,6 +35,12 @@ fix:
   permissions:
     checks: write
     contents: write
+    pull-requests: write
+    issues: write
+
+help:
+  permissions:
+    contents: read
     pull-requests: write
     issues: write
 ```
@@ -61,9 +71,9 @@ The hook also rejects staged `.github/workflows/**` paths.
 
 ## Setup command
 
-`setup-command` runs after the PR branch checkout and before the agent. Use it
-for dependency install and migrations so the gate runs against the PR branch,
-not the default branch.
+`setup-command` runs after the PR branch checkout and the base sync, before the
+agent. Use it for dependency install and migrations so the gate runs against the
+PR branch, not the default branch.
 
 Examples:
 
@@ -78,6 +88,17 @@ code. Treat the PR branch as trusted; it is a same-repository PR.
 `github-token` is used for the `gh` API calls. The `git push` uses the token
 from the caller's `actions/checkout`; pass the same token to the checkout if
 you need a different push identity.
+
+## Base sync and stale threads
+
+`fix` merges the base branch into the PR head before the agent and again before
+the final check (the second time only if the base moved). A clean merge is
+pushed without force. A conflict aborts the merge, lists the files and stops
+without changing the branch; it never resolves conflicts.
+
+After a successful fix, `fix` resolves bot-authored threads that are outdated
+or superseded by a newer duplicate finding. It never resolves a thread with a
+human reply. `update: false` and `resolve-stale: false` opt out.
 
 ## Policy file
 

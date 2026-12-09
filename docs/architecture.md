@@ -6,6 +6,7 @@ anomalyco/opencode/github@<sha>       engine
 fakiolinho/opencode-workflows         harness
   review/action.yml
   fix/action.yml
+  help/action.yml
               ↑
 repo caller workflow                  policy
   services, toolchain, gate, rules
@@ -27,7 +28,9 @@ The composite actions add what the engine does not provide:
 - shared prompt skeleton and repo policy injection
 - pre-commit gate and workflow-edit guard
 - per-thread commit → reply with links → resolve
-- linked final summary
+- base sync before and after the fix, without force-push
+- outdated/superseded bot thread cleanup
+- `oc help` with one updatable command comment
 
 ## Policy
 
@@ -51,9 +54,19 @@ The caller keeps:
 ## `oc fix`
 
 1. Commenter triggers `oc fix`.
-2. The wrapper checks access, checks out the PR head, runs `setup-command`,
-   installs the gate and starts `oc fix`.
+2. The wrapper checks access, checks out the PR head, syncs the base branch
+   (merge, no force), runs `setup-command`, installs the gate and starts
+   `oc fix`.
 3. The engine works through unresolved threads one at a time.
 4. Each fix is gated by the pre-commit hook, committed, pushed, replied to and
    resolved.
-5. The wrapper completes the check on the new head.
+5. If the base moved again, the wrapper merges it, reruns the gate and pushes
+   the merge.
+6. The wrapper resolves outdated or superseded bot threads, then completes the
+   check on the new head.
+
+## `oc help`
+
+1. Commenter triggers `oc help`.
+2. The wrapper checks access, reacts, and posts or updates one help comment.
+3. The help comment lists the commands and the caller options.

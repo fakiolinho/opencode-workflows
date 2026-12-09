@@ -183,8 +183,8 @@ Enable GitHub Pages from the `gh-pages` branch if the site is not live yet.
 
 ## Security
 
-See [SECURITY.md](SECURITY.md) for the security policy and how to report an
-issue privately.
+See [SECURITY.md](https://github.com/fakiolinho/opencode-workflows/blob/main/SECURITY.md)
+for the security policy and how to report an issue privately.
 
 ## Licence
 

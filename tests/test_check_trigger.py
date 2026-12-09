@@ -35,6 +35,12 @@ class CheckTriggerTest(unittest.TestCase):
         self.assertTrue(self.matches("oc fix", "oc fix"))
         self.assertFalse(self.matches("oc review", "oc fix"))
 
+    def test_regex_metacharacters_are_literal(self):
+        self.assertTrue(self.matches("oc.review", "oc.review"))
+        self.assertFalse(self.matches("ocXreview", "oc.review"))
+        self.assertTrue(self.matches("oc+review", "oc+review"))
+        self.assertFalse(self.matches("ocreview", "oc+review"))
+
 
 if __name__ == "__main__":
     unittest.main()

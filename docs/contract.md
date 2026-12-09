@@ -50,10 +50,12 @@ Path: `scripts/opencode-gate.sh` by default, overridable with `gate-script`.
 - Should use staged files in `pre-commit` mode and the PR/full scope in `final`
   mode.
 
-Default to `pre-commit` when `OPENCODE_GATE_MODE` is unset. In final mode,
-derive the base from `OPENCODE_BASE_REF` or `GITHUB_BASE_REF` (default `main`)
-and fail if the ref is missing; do not silently check nothing. Run full static
-analysis in final mode and limit it to changed files only in pre-commit mode.
+Default to `pre-commit` when `OPENCODE_GATE_MODE` is unset locally; in CI, fail
+closed when the mode is missing. In final mode, derive the base from
+`OPENCODE_BASE_REF` or `GITHUB_BASE_REF` (default `main`; `origin/<branch>` is
+also accepted) and fail if the ref is missing; do not silently check nothing.
+Run full static analysis in final mode and limit it to changed files only in
+pre-commit mode.
 
 The hook also rejects staged `.github/workflows/**` paths.
 

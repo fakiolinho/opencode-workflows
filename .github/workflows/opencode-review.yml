@@ -2,7 +2,8 @@ name: opencode
 
 # Dogfood the shared actions on this repository itself.
 on:
-  issue_comment:
+  # The action checks the commenter's write access before doing anything.
+  issue_comment: # zizmor: ignore[dangerous-triggers]
     types: [created]
   pull_request_review_comment:
     types: [created]

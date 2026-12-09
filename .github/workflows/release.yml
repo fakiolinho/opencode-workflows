@@ -47,6 +47,15 @@ jobs:
           # The archive and its checksum are both subjects of the attestation.
           subject-path: "opencode-workflows-*.tar.gz*"
 
+      - name: Extract the in-toto statement
+        env:
+          ATTESTATION: ${{ steps.attest.outputs.bundle-path }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          safe_tag="${TAG//\//-}"
+          jq -c '.dsseEnvelope' "$ATTESTATION" > "opencode-workflows-${safe_tag}.intoto.jsonl"
+          jq -e '.payloadType and .payload' "opencode-workflows-${safe_tag}.intoto.jsonl" >/dev/null
+
       - name: Install cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
@@ -75,6 +84,7 @@ jobs:
             "opencode-workflows-${safe_tag}.tar.gz.sha256"
             "opencode-workflows-${safe_tag}.tar.gz.sigstore"
             "opencode-workflows-${safe_tag}.attestation.json"
+            "opencode-workflows-${safe_tag}.intoto.jsonl"
           )
           if gh release view "$TAG" >/dev/null 2>&1; then
             count=$(gh release view "$TAG" --json assets --jq '.assets | length')

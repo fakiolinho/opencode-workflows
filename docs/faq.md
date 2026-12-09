@@ -31,6 +31,13 @@ required only if you want a red check on findings; that is a policy decision.
 `oc review` can read a fork diff but fork PRs do not get secrets. `oc fix` supports
 same-repository PRs only in v0.1.
 
+### Can `oc fix` approve the pull request?
+
+Yes, with `approve: true`. It submits an approving review after a successful
+fix. The default `github-actions[bot]` review may not count toward required
+approvals; pass a `github-token` from a collaborator or machine account if it
+must. It is a rubber stamp, not independent review.
+
 ### How do I add a new stack?
 
 Copy the closest example, write `scripts/opencode-gate.sh`, add the policy

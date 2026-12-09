@@ -9,6 +9,14 @@
 - A PAT or GitHub App token can be passed as `github-token`; it needs the same
   permissions.
 
+## Automated approval
+
+`approve: true` makes `oc fix` submit an approving review after the loop
+finishes. It records that the threads were resolved and the gate passed; it is
+not an independent review. The default `GITHUB_TOKEN` review may not count
+toward required approvals, so use a token from a collaborator or machine
+account when the approval must satisfy branch protection.
+
 ## Workflow edits
 
 The pre-commit hook and the prompt both block `.github/workflows/**`. The

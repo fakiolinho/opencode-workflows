@@ -33,6 +33,10 @@ inputs:
     description: Optional command to run after checking out the PR branch (for example dependency install and migrations)
     required: false
     default: ""
+  approve:
+    description: Submit an approving review after a successful fix (the default token's approval may not count toward required approvals)
+    required: false
+    default: "false"
   require-write-access:
     description: Require the commenter to have write access
     required: false
@@ -158,3 +162,14 @@ runs:
       run: |
         bash "${{ github.action_path }}/../scripts/complete-check.sh" \
           "oc fix" "$CHECK_ID" "$CHECK_SHA" "$PR" "$JOB_STATUS"
+
+    - name: Approve the pull request
+      if: inputs.approve == 'true' && steps.opencode.outcome == 'success'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token || github.token }}
+        PR: ${{ github.event.issue.number || github.event.pull_request.number }}
+      run: |
+        gh api --method POST "repos/${GITHUB_REPOSITORY}/pulls/${PR}/reviews" \
+          -f event=APPROVE \
+          -f body="oc fix finished: the review threads are resolved and the repository gate passed. This is an automated approval, not an independent review."

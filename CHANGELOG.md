@@ -7,6 +7,9 @@
 - OpenSSF Scorecard and zizmor workflows, a Scorecard badge, and a repo
   posture page.
 - actionlint now checks the repository workflows as well as the examples.
+- `oc fix` can submit an approving review with `approve: true` after a
+  successful fix; the default token's approval may not count toward required
+  approvals.
 
 ### Changed
 

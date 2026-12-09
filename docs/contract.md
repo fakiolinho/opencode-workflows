@@ -83,6 +83,15 @@ review/fix policy. Keep it short and concrete.
 - `allowed-users` is an optional comma-separated allowlist.
 - If both are set, both must pass.
 
+## Approval
+
+- `approve: true` submits an approving review after a successful `oc fix`, once
+  the review threads are resolved and the gate passed.
+- The default `github-actions[bot]` review may not count toward required
+  approvals. Pass a `github-token` from a collaborator or machine account with
+  write access if it must count.
+- An automated approval is a rubber stamp, not independent review.
+
 ## Limits
 
 - `oc fix` supports same-repository pull requests only in v0.1.

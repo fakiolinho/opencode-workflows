@@ -115,6 +115,7 @@ The caller keeps its services, toolchain setup and gate. The action keeps the co
 | `extra-prompt` | empty | Extra fix instructions |
 | `gate-script` | `scripts/opencode-gate.sh` | Pre-commit and final gate |
 | `setup-command` | empty | Runs after the PR branch checkout, before the agent |
+| `approve` | `false` | Submit an approving review after a successful fix |
 | `require-write-access` | `true` | Require the commenter to have write access |
 | `allowed-users` | empty | Comma-separated allowed users |
 

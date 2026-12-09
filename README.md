@@ -148,6 +148,9 @@ See [`examples/opencode-policy.example.md`](examples/opencode-policy.example.md)
 
 ## Required permissions
 
+Set `permissions: {}` at the top level of the caller workflow and grant only the
+job-level permissions below.
+
 Caller jobs:
 
 ```yaml

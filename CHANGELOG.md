@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Post-quantum badge: `post-quantum.yml` probes the docs site with
+  `fakiolinho/pq-doctor` at 100% coverage and publishes `badges/pq.json`.
+
 ## [0.1.2] - 2026-12-09
 
 ### Added

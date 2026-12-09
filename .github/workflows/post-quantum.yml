@@ -1,0 +1,25 @@
+name: post-quantum
+
+# Probe the published documentation and publish the shields.io badge at
+# https://raw.githubusercontent.com/fakiolinho/opencode-workflows/badges/pq.json
+# The gate is 100% coverage with --strict: any row that is not PQ ready fails.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    permissions:
+      contents: write
+    # v0.19.0 is not tagged yet; pin the commit that added pq-badge.yml.
+    uses: fakiolinho/pq-doctor/.github/workflows/pq-badge.yml@734b315bfbbfa6c05edaefe50eaa1eb9096c2c83
+    with:
+      targets: https://fakiolinho.github.io/opencode-workflows/
+      label: post-quantum
+      min-coverage: 100
+      strict: true
+      version: 0.18.0

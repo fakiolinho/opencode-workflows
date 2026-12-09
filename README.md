@@ -1,6 +1,7 @@
 # opencode-workflows
 
 [![CI](https://github.com/fakiolinho/opencode-workflows/actions/workflows/ci.yml/badge.svg)](https://github.com/fakiolinho/opencode-workflows/actions/workflows/ci.yml)
+[![post-quantum](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/fakiolinho/opencode-workflows/badges/pq.json)](https://github.com/fakiolinho/opencode-workflows/actions/workflows/post-quantum.yml)
 [![Docs](https://github.com/fakiolinho/opencode-workflows/actions/workflows/site.yml/badge.svg)](https://fakiolinho.github.io/opencode-workflows/)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 

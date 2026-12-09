@@ -64,21 +64,14 @@ runs:
           exit 0
         fi
 
-        # A conflicting pull request cannot be merged, and a fix would be
-        # written against a diff that no longer matches the base: the agent
-        # would edit code that main has moved. Refuse, and say why, instead of
-        # letting the push fail with a raw git error.
-        if [ "$ALLOW_CONFLICTING" != "true" ]; then
-          mergeable=$(gh pr view "$PR" --json mergeable --jq .mergeable)
-          if [ "$mergeable" = "CONFLICTING" ]; then
-            gh pr comment "$PR" --body "oc fix did not start: this pull request conflicts with its base. A fix would be written against a stale diff, and the commit would land on a branch that cannot merge. Rebase it onto the base branch first, then comment 'oc fix' again. Set allow-conflicting: true only if the agent can work around it." >/dev/null || true
-            echo "::notice::oc fix skipped: the pull request conflicts with its base. Rebase it first."
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
+        # A conflicting pull request has no merge commit, so CI does not run
+        # either; the script explains that in a comment and refuses.
+        if bash "${{ github.action_path }}/../scripts/check-mergeable.sh" \
+          "$PR" "oc fix" "$ALLOW_CONFLICTING"; then
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "run=false" >> "$GITHUB_OUTPUT"
         fi
-
-        echo "run=true" >> "$GITHUB_OUTPUT"
 
     - name: Check who may trigger the fix
       if: steps.trigger.outputs.run == 'true'

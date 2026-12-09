@@ -4,10 +4,13 @@
 
 ### Added
 
-- `oc fix` refuses a pull request that conflicts with its base: it comments
-  with the reason and stops before checkout, instead of pushing a fix written
-  against a stale diff and failing with a raw git error. `allow-conflicting:
-  true` opts out.
+- `oc review`/`oc run` and `oc fix` refuse a pull request that conflicts with
+  its base. They post one comment naming the base branch, explaining that no CI
+  runs on a conflicting pull request, giving the rebase commands and asking for
+  the comment again afterwards, then stop before checkout. Previously `oc fix`
+  pushed a fix written against a stale diff and failed with a raw git error.
+  `allow-conflicting: true` opts out.
+- `scripts/check-mergeable.sh`, shared by both actions, with tests.
 
 ## [0.1.5] - 2026-12-09
 

@@ -22,7 +22,7 @@ jobs:
       contents: write
     # Pinned to the pq-badge fix in fakiolinho/pq-doctor#155; switch to the
     # release tag once it is merged and v0.19.0 is tagged.
-    uses: fakiolinho/pq-doctor/.github/workflows/pq-badge.yml@1f6dc9ed5a21f480810f6afb15d93387620180a4
+    uses: fakiolinho/pq-doctor/.github/workflows/pq-badge.yml@241abe64a1d418d488398f3dc6b9bb2e170e173b
     with:
       targets: https://fakiolinho.github.io/opencode-workflows/
       label: post-quantum

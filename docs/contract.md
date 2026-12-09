@@ -2,8 +2,8 @@
 
 ## Actions
 
-- `fakiolinho/opencode-workflows/review@v0.1.3`
-- `fakiolinho/opencode-workflows/fix@v0.1.3`
+- `fakiolinho/opencode-workflows/review@v0.1.4`
+- `fakiolinho/opencode-workflows/fix@v0.1.4`
 
 ## Caller requirements
 

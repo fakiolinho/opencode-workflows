@@ -76,7 +76,7 @@ The caller keeps its services, toolchain setup and gate. The action keeps the co
 ### `review`
 
 ```yaml
-- uses: fakiolinho/opencode-workflows/review@v0.1.3
+- uses: fakiolinho/opencode-workflows/review@v0.1.4
   with:
     openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
     policy-file: .github/opencode-policy.md
@@ -100,7 +100,7 @@ review.
 ### `fix`
 
 ```yaml
-- uses: fakiolinho/opencode-workflows/fix@v0.1.3
+- uses: fakiolinho/opencode-workflows/fix@v0.1.4
   with:
     openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
     gate-script: scripts/opencode-gate.sh
@@ -189,7 +189,7 @@ Enable GitHub Pages from the `gh-pages` branch if the site is not live yet.
 ## Versioning
 
 - `v0.1.0` is the first release.
-- Pin `@v0.1.3` or a commit SHA in production.
+- Pin `@v0.1.4` or a commit SHA in production.
 - The upstream `anomalyco/opencode/github` is pinned by SHA in both actions.
 
 ## Verify a release

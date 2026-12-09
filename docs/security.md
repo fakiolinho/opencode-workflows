@@ -8,6 +8,9 @@
 - The upstream engine receives `GITHUB_TOKEN` with `use_github_token: true`.
 - A PAT or GitHub App token can be passed as `github-token`; it needs the same
   permissions.
+- `github-token` is used for the `gh` API calls. The `git push` uses the token
+  persisted by the caller's `actions/checkout`; pass the same token to the
+  checkout if you need a different push identity.
 
 ## Workflow edits
 
@@ -22,6 +25,13 @@ guard deliberately.
 Fork pull requests get a read-only `GITHUB_TOKEN` and no secrets. `oc fix`
 rejects them in v0.1. Do not switch to `pull_request_target` just to get
 secrets; that would expose the token to fork code.
+
+## Setup command
+
+`setup-command` runs after the fix action checks out the PR branch, with the
+job's token and secrets. It executes repository code (Composer, npm,
+migrations). Treat the PR branch as trusted; that is also why `oc fix` accepts
+same-repository pull requests only.
 
 ## Prompt injection
 

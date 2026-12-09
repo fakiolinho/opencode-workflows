@@ -54,14 +54,14 @@ your repo                        policy + gate
 ## Quick start
 
 ```yaml
-- uses: fakiolinho/opencode-workflows/review@v0.1.2
+- uses: fakiolinho/opencode-workflows/review@v0.1.3
   with:
     openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
     policy-file: .github/opencode-policy.md
 ```
 
 ```yaml
-- uses: fakiolinho/opencode-workflows/fix@v0.1.2
+- uses: fakiolinho/opencode-workflows/fix@v0.1.3
   with:
     openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
     gate-script: scripts/opencode-gate.sh

@@ -2,8 +2,8 @@
 
 ## Actions
 
-- `fakiolinho/opencode-workflows/review@v0.1.2`
-- `fakiolinho/opencode-workflows/fix@v0.1.2`
+- `fakiolinho/opencode-workflows/review@v0.1.3`
+- `fakiolinho/opencode-workflows/fix@v0.1.3`
 
 ## Caller requirements
 
@@ -64,6 +64,13 @@ Examples:
 - PHP: `composer install ... && php artisan migrate --force`
 - Python: `pip install -r requirements.txt`
 - Rust: `cargo fetch --locked`
+
+`setup-command` runs with the job's token and secrets and executes repository
+code. Treat the PR branch as trusted; it is a same-repository PR.
+
+`github-token` is used for the `gh` API calls. The `git push` uses the token
+from the caller's `actions/checkout`; pass the same token to the checkout if
+you need a different push identity.
 
 ## Policy file
 

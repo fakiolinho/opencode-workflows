@@ -44,11 +44,12 @@ The wrapper never replaces the engine. It adds the parts the engine does not pro
 
 1. Copy an example workflow from [`examples/`](examples/):
    - [Rust](examples/rust/opencode-review.yml)
-   - [PHP/Laravel](examples/php/opencode-review.yml)
+   - [Laravel / PHP](examples/laravel-php/opencode-review.yml)
    - [Ruby on Rails](examples/ruby-on-rails/opencode-review.yml)
    - [Django](examples/django/opencode-review.yml)
    - [FastAPI](examples/fastapi/opencode-review.yml)
    - [Laravel + Rust](examples/laravel-rust/opencode-review.yml)
+   - [Laravel + Go](examples/laravel-go/opencode-review.yml)
    - [JavaScript](examples/javascript/opencode-review.yml)
    - [TypeScript](examples/typescript/opencode-review.yml)
    - [Vite](examples/vite/opencode-review.yml)
@@ -74,7 +75,7 @@ The caller keeps its services, toolchain setup and gate. The action keeps the co
 ### `review`
 
 ```yaml
-- uses: fakiolinho/opencode-workflows/review@v0.1.0
+- uses: fakiolinho/opencode-workflows/review@v0.1.2
   with:
     openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
     policy-file: .github/opencode-policy.md
@@ -95,7 +96,7 @@ The caller keeps its services, toolchain setup and gate. The action keeps the co
 ### `fix`
 
 ```yaml
-- uses: fakiolinho/opencode-workflows/fix@v0.1.0
+- uses: fakiolinho/opencode-workflows/fix@v0.1.2
   with:
     openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
     gate-script: scripts/opencode-gate.sh
@@ -170,12 +171,12 @@ Enable GitHub Pages from the `gh-pages` branch if the site is not live yet.
 - [Operations](docs/operations.md)
 - [Migration](docs/migration.md)
 - [FAQ](docs/faq.md)
-- Recipes: [Rust](docs/recipes/rust.md), [PHP](docs/recipes/php.md), [Ruby on Rails](docs/recipes/ruby-on-rails.md), [Django](docs/recipes/django.md), [FastAPI](docs/recipes/fastapi.md), [Laravel + Rust](docs/recipes/laravel-rust.md), [JavaScript](docs/recipes/javascript.md), [TypeScript](docs/recipes/typescript.md), [Vite](docs/recipes/vite.md), [React](docs/recipes/react.md), [Nuxt](docs/recipes/nuxt.md), [Next.js](docs/recipes/nextjs.md), [Python](docs/recipes/python.md)
+- Recipes: [Rust](docs/recipes/rust.md), [Laravel / PHP](docs/recipes/laravel-php.md), [Ruby on Rails](docs/recipes/ruby-on-rails.md), [Django](docs/recipes/django.md), [FastAPI](docs/recipes/fastapi.md), [Laravel + Rust](docs/recipes/laravel-rust.md), [Laravel + Go](docs/recipes/laravel-go.md), [JavaScript](docs/recipes/javascript.md), [TypeScript](docs/recipes/typescript.md), [Vite](docs/recipes/vite.md), [React](docs/recipes/react.md), [Nuxt](docs/recipes/nuxt.md), [Next.js](docs/recipes/nextjs.md), [Python](docs/recipes/python.md)
 
 ## Versioning
 
 - `v0.1.0` is the first release.
-- Pin `@v0.1.0` or a commit SHA in production.
+- Pin `@v0.1.2` or a commit SHA in production.
 - The upstream `anomalyco/opencode/github` is pinned by SHA in both actions.
 
 ## Licence

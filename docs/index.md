@@ -54,14 +54,14 @@ your repo                        policy + gate
 ## Quick start
 
 ```yaml
-- uses: fakiolinho/opencode-workflows/review@v0.1.0
+- uses: fakiolinho/opencode-workflows/review@v0.1.2
   with:
     openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
     policy-file: .github/opencode-policy.md
 ```
 
 ```yaml
-- uses: fakiolinho/opencode-workflows/fix@v0.1.0
+- uses: fakiolinho/opencode-workflows/fix@v0.1.2
   with:
     openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
     gate-script: scripts/opencode-gate.sh
@@ -70,18 +70,19 @@ your repo                        policy + gate
 ```
 
 Copy a full caller from [the examples](https://github.com/fakiolinho/opencode-workflows/tree/main/examples)
-for Rust, PHP/Laravel, JavaScript, TypeScript, Vite, React, Nuxt, Next.js or Python.
+for Rust, Laravel/PHP, JavaScript, TypeScript, Vite, React, Nuxt, Next.js, Python, Ruby, Django, FastAPI, Laravel + Rust or Laravel + Go.
 
 ## Supported stacks
 
 | Stack | Example | Gate |
 | --- | --- | --- |
 | Rust | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/rust) | fmt, clippy, tests, mdBook |
-| PHP/Laravel | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/php) | php -l, phpstan, phpunit |
+| Laravel / PHP | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/laravel-php) | php -l, phpstan, phpunit |
 | Ruby on Rails | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/ruby-on-rails) | rubocop, rails test |
 | Django | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/django) | ruff, migrations, manage.py test |
 | FastAPI | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/fastapi) | ruff, pytest |
 | Laravel + Rust | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/laravel-rust) | phpstan/phpunit + cargo |
+| Laravel + Go | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/laravel-go) | phpstan/phpunit + gofmt/vet/test |
 | JavaScript | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/javascript) | lint, test, build |
 | TypeScript | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/typescript) | lint, typecheck, test, build |
 | Vite | [example](https://github.com/fakiolinho/opencode-workflows/tree/main/examples/vite) | lint, typecheck, test, build |

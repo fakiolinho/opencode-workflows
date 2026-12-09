@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.2] - 2026-12-09
+
+### Added
+
+- Laravel + Go example and recipe (PHP/phpstan/phpunit plus gofmt/vet/test).
+
+### Changed
+
+- `examples/php` and `docs/recipes/php.md` are now `laravel-php`, matching
+  `laravel-rust` and `laravel-go`.
+- All examples pin `@v0.1.2`.
+
 ## [0.1.1] - 2026-12-09
 
 ### Changed

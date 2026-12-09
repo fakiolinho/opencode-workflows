@@ -24,7 +24,7 @@ jobs:
       issues: write
     steps:
       - uses: actions/checkout@v7
-      - uses: fakiolinho/opencode-workflows/review@v0.1.0
+      - uses: fakiolinho/opencode-workflows/review@v0.1.2
         with:
           openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
           policy-file: .github/opencode-policy.md
@@ -73,7 +73,7 @@ jobs:
       - uses: shivammathur/setup-php@690cb7c9d81dbfe51eba732cfca0a00ca42db777
         with:
           php-version: '8.3'
-      - uses: fakiolinho/opencode-workflows/fix@v0.1.0
+      - uses: fakiolinho/opencode-workflows/fix@v0.1.2
         with:
           openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
           gate-script: scripts/opencode-gate.sh

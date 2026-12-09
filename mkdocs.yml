@@ -38,11 +38,12 @@ nav:
   - FAQ: faq.md
   - Recipes:
       - Rust: recipes/rust.md
-      - PHP: recipes/php.md
+      - Laravel / PHP: recipes/laravel-php.md
       - Ruby on Rails: recipes/ruby-on-rails.md
       - Django: recipes/django.md
       - FastAPI: recipes/fastapi.md
       - Laravel + Rust: recipes/laravel-rust.md
+      - Laravel + Go: recipes/laravel-go.md
       - JavaScript: recipes/javascript.md
       - TypeScript: recipes/typescript.md
       - Vite: recipes/vite.md

@@ -1,16 +1,25 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.4] - 2026-12-09
 
 ### Added
 
+- Signed release workflow: source archive, provenance attestation, cosign
+  `.sigstore` bundle, and verification commands.
 - Trigger phrases are matched on word boundaries, so `doc review` no longer
   starts a review.
+- A dogfood caller for this repository itself.
+
+### Changed
+
+- Callers set `permissions: {}` at the top level and grant only job-level
+  permissions.
+- Examples pin `@v0.1.4`.
 
 ### Fixed
 
-- The PHP and Laravel gate examples default to `pre-commit`, fail on a missing
-  base ref, and run full phpstan in final mode.
+- The PHP and Laravel gate examples default to `pre-commit`, accept
+  `origin/<branch>`, fail closed in CI, and run full phpstan in final mode.
 - The contract documents that the fix action checks out the PR head itself.
 
 ## [0.1.3] - 2026-12-09

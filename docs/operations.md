@@ -13,7 +13,7 @@
 
 ## Upgrading
 
-- Pin `@v0.1.3` or a SHA.
+- Pin `@v0.1.4` or a SHA.
 - Read the release notes and diff before moving the tag.
 - Update all callers together if the contract changes.
 

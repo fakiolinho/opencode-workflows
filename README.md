@@ -93,6 +93,7 @@ The caller keeps its services, toolchain setup and gate. The action keeps the co
 | `max-comments` | `8` | Maximum inline findings |
 | `require-write-access` | `true` | Require the commenter to have write access |
 | `allowed-users` | empty | Comma-separated allowed users |
+| `allow-conflicting` | `false` | Run even when the pull request conflicts with its base |
 
 Trigger phrases are matched on word boundaries; `doc review` does not start a
 review.
@@ -120,6 +121,9 @@ review.
 | `setup-command` | empty | Runs after the PR branch checkout, before the agent |
 | `require-write-access` | `true` | Require the commenter to have write access |
 | `allowed-users` | empty | Comma-separated allowed users |
+| `allow-conflicting` | `false` | Run even when the pull request conflicts with its base |
+
+Both actions refuse a pull request that conflicts with its base, and post a comment explaining why and how to rebase; `allow-conflicting: true` opts out.
 
 ## Gate script contract
 

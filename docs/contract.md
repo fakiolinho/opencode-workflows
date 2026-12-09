@@ -97,6 +97,11 @@ review/fix policy. Keep it short and concrete.
 
 - `require-write-access: true` checks the commenter’s collaborator permission.
 - `allowed-users` is an optional comma-separated allowlist.
+- A pull request marked `CONFLICTING` is refused before anything runs, by both
+  `oc review`/`oc run` and `oc fix`: the action posts a comment naming the base
+  branch, explains that no CI runs on a conflicting pull request, gives the
+  rebase commands and asks to re-run the comment afterwards. `allow-conflicting:
+  true` opts out.
 - If both are set, both must pass.
 - Trigger phrases are matched on word boundaries; `doc review` does not start
   a review.

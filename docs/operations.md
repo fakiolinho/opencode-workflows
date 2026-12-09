@@ -24,6 +24,17 @@
 Check the job permissions, the `OPENROUTER_API_KEY` secret and whether the
 commenter has write access.
 
+### `oc run` or `oc fix` did not start (conflicting pull request)
+
+The comment names the base branch and says the pull request conflicts with it.
+That is deliberate: a conflicting pull request has no merge commit, so CI
+creates no checks for it either, and a review or fix would be written against
+a diff the base has already moved past.
+
+Queue the rebase workflow: rebase onto the base, resolve, push, confirm the pull
+request is Mergeable and CI has started, then comment `oc fix` (or `oc run`)
+again. `allow-conflicting: true` bypasses the guard.
+
 ### `oc fix` cannot push
 
 The token needs `contents: write`. Workflow files are blocked by design.

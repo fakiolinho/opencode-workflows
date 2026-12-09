@@ -94,6 +94,9 @@ The caller keeps its services, toolchain setup and gate. The action keeps the co
 | `require-write-access` | `true` | Require the commenter to have write access |
 | `allowed-users` | empty | Comma-separated allowed users |
 
+Trigger phrases are matched on word boundaries; `doc review` does not start a
+review.
+
 ### `fix`
 
 ```yaml
@@ -124,6 +127,11 @@ The caller keeps its services, toolchain setup and gate. The action keeps the co
 
 - `OPENCODE_GATE_MODE=pre-commit` is used by the pre-commit hook. Use staged files.
 - `OPENCODE_GATE_MODE=final` is used before the agent finishes. Run the full or PR-scoped gate.
+
+The script should default to `pre-commit` when `OPENCODE_GATE_MODE` is unset,
+and fail closed in CI when it is missing. In `final` mode, derive the base from
+`OPENCODE_BASE_REF` or `GITHUB_BASE_REF` (default `main`; `main` and
+`origin/main` are both accepted).
 
 The hook also blocks `.github/workflows/**` changes. Workflow edits stay with the maintainer.
 

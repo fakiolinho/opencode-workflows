@@ -21,8 +21,10 @@ vendor/bin/phpstan analyse --no-progress --memory-limit=2G <changed files>
 vendor/bin/phpunit <changed tests>
 ```
 
-Use `OPENCODE_GATE_MODE` to choose staged files for pre-commit and the PR scope
-for the final gate.
+The gate defaults to `pre-commit` and checks staged files. The hook sets
+`OPENCODE_GATE_MODE=pre-commit`; the final gate uses `OPENCODE_GATE_MODE=final`,
+derives the base from `OPENCODE_BASE_REF`/`GITHUB_BASE_REF`, and runs full
+phpstan.
 
 For a Laravel app with a Rust or Go service in the same repository, see the
 [Laravel + Rust](laravel-rust.md) and [Laravel + Go](laravel-go.md) recipes.

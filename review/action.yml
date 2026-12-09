@@ -41,7 +41,21 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Check the trigger phrase
+      id: trigger
+      shell: bash
+      env:
+        BODY: ${{ github.event.comment.body }}
+        MENTIONS: ${{ inputs.mentions }}
+      run: |
+        if bash "${{ github.action_path }}/../scripts/check-trigger.sh" "$BODY" "$MENTIONS"; then
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "run=false" >> "$GITHUB_OUTPUT"
+        fi
+
     - name: Check who may trigger the review
+      if: steps.trigger.outputs.run == 'true'
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.github-token || github.token }}
@@ -53,6 +67,7 @@ runs:
           "$AUTHOR" "$REQUIRE_WRITE_ACCESS" "$ALLOWED_USERS"
 
     - name: Acknowledge comment
+      if: steps.trigger.outputs.run == 'true'
       continue-on-error: true
       shell: bash
       env:
@@ -67,6 +82,7 @@ runs:
         fi
 
     - name: Start review check
+      if: steps.trigger.outputs.run == 'true'
       id: check
       continue-on-error: true
       shell: bash
@@ -78,6 +94,7 @@ runs:
           "oc review" "OpenCode review" "Reviewing this pull request..." "$PR"
 
     - name: Build review prompt
+      if: steps.trigger.outputs.run == 'true'
       shell: bash
       env:
         POLICY_FILE: ${{ inputs.policy-file }}
@@ -94,6 +111,7 @@ runs:
         } >> "$GITHUB_ENV"
 
     - name: Run OpenCode review
+      if: steps.trigger.outputs.run == 'true'
       id: opencode
       uses: anomalyco/opencode/github@77fc88c8ade8e5a620ebbe1197f3a572d29ae91a
       env:
@@ -106,7 +124,7 @@ runs:
         prompt: ${{ env.OPENCODE_PROMPT }}
 
     - name: Complete review check
-      if: always() && steps.check.outputs.id != ''
+      if: always() && steps.trigger.outputs.run == 'true' && steps.check.outputs.id != ''
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.github-token || github.token }}

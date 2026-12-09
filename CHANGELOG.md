@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.5] - 2026-12-09
+
+### Added
+
+- The release assets include the `.intoto.jsonl` SLSA provenance statement, so
+  Scorecard's Signed-Releases check can award full credit.
+
 ## [0.1.4] - 2026-12-09
 
 ### Added

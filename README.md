@@ -200,6 +200,7 @@ Each `v*.*.*` tag publishes:
 - `opencode-workflows-<tag>.tar.gz.sha256`
 - `opencode-workflows-<tag>.tar.gz.sigstore`
 - `opencode-workflows-<tag>.attestation.json`
+- `opencode-workflows-<tag>.intoto.jsonl`
 
 Verify the archive with cosign:
 
@@ -221,6 +222,15 @@ gh attestation verify opencode-workflows-v0.1.4.tar.gz \
 
 The `.sha256` file is informational and is covered by the attestation. Verify
 the archive itself with cosign; do not rely on the checksum alone.
+
+The `.intoto.jsonl` DSSE envelope is the SLSA provenance statement. It can be
+checked with [`slsa-verifier`](https://github.com/slsa-framework/slsa-verifier):
+
+```sh
+slsa-verifier verify-artifact opencode-workflows-v0.1.5.tar.gz \
+  --provenance-path opencode-workflows-v0.1.5.intoto.jsonl \
+  --source-uri github.com/fakiolinho/opencode-workflows
+```
 
 ## Security
 

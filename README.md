@@ -181,6 +181,11 @@ Enable GitHub Pages from the `gh-pages` branch if the site is not live yet.
 - Pin `@v0.1.2` or a commit SHA in production.
 - The upstream `anomalyco/opencode/github` is pinned by SHA in both actions.
 
+## Security
+
+See [SECURITY.md](SECURITY.md) for the security policy and how to report an
+issue privately.
+
 ## Licence
 
 MIT.

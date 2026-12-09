@@ -1,6 +1,7 @@
 # opencode-workflows
 
 [![CI](https://github.com/fakiolinho/opencode-workflows/actions/workflows/ci.yml/badge.svg)](https://github.com/fakiolinho/opencode-workflows/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/fakiolinho/opencode-workflows/badge)](https://scorecard.dev/viewer/?uri=github.com/fakiolinho/opencode-workflows)
 [![Docs](https://github.com/fakiolinho/opencode-workflows/actions/workflows/site.yml/badge.svg)](https://fakiolinho.github.io/opencode-workflows/)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
@@ -168,6 +169,7 @@ Enable GitHub Pages from the `gh-pages` branch if the site is not live yet.
 - [Architecture](docs/architecture.md)
 - [Contract](docs/contract.md)
 - [Security](docs/security.md)
+- [Repo posture](docs/posture.md)
 - [Operations](docs/operations.md)
 - [Migration](docs/migration.md)
 - [FAQ](docs/faq.md)

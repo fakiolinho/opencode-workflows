@@ -50,9 +50,11 @@ runs:
       env:
         GH_TOKEN: ${{ inputs.github-token || github.token }}
         AUTHOR: ${{ github.event.comment.user.login }}
+        REQUIRE_WRITE_ACCESS: ${{ inputs.require-write-access }}
+        ALLOWED_USERS: ${{ inputs.allowed-users }}
       run: |
         bash "${{ github.action_path }}/../scripts/check-permission.sh" \
-          "$AUTHOR" "${{ inputs.require-write-access }}" "${{ inputs.allowed-users }}"
+          "$AUTHOR" "$REQUIRE_WRITE_ACCESS" "$ALLOWED_USERS"
 
     - name: Acknowledge comment
       continue-on-error: true
@@ -90,10 +92,10 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.github-token || github.token }}
+        PR: ${{ github.event.issue.number || github.event.pull_request.number }}
       run: |
         bash "${{ github.action_path }}/../scripts/start-check.sh" \
-          "oc fix" "OpenCode fix" "Addressing the review comments..." \
-          "${{ github.event.issue.number || github.event.pull_request.number }}"
+          "oc fix" "OpenCode fix" "Addressing the review comments..." "$PR"
 
     - name: Run repository setup
       if: inputs.setup-command != ''
@@ -110,8 +112,10 @@ runs:
 
     - name: Install the pre-commit gate
       shell: bash
+      env:
+        GATE_SCRIPT: ${{ inputs.gate-script }}
       run: |
-        bash "${{ github.action_path }}/../scripts/install-gate.sh" "${{ inputs.gate-script }}"
+        bash "${{ github.action_path }}/../scripts/install-gate.sh" "$GATE_SCRIPT"
 
     - name: Build fix prompt
       shell: bash
@@ -119,14 +123,13 @@ runs:
         POLICY_FILE: ${{ inputs.policy-file }}
         EXTRA_PROMPT: ${{ inputs.extra-prompt }}
         GATE_SCRIPT: ${{ inputs.gate-script }}
+        PR: ${{ github.event.issue.number || github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
       run: |
         {
           echo "OPENCODE_PROMPT<<OPENCODE_PROMPT_EOF"
           python3 "${{ github.action_path }}/../scripts/render-prompt.py" fix \
-            "${{ github.event.issue.number || github.event.pull_request.number }}" \
-            "${{ github.repository }}" \
-            "8" \
-            "$POLICY_FILE"
+            "$PR" "$REPO" "8" "$POLICY_FILE"
           echo "OPENCODE_PROMPT_EOF"
         } >> "$GITHUB_ENV"
 
@@ -149,8 +152,9 @@ runs:
       env:
         GH_TOKEN: ${{ inputs.github-token || github.token }}
         JOB_STATUS: ${{ steps.opencode.outcome }}
+        CHECK_ID: ${{ steps.check.outputs.id }}
+        CHECK_SHA: ${{ steps.check.outputs.sha }}
+        PR: ${{ github.event.issue.number || github.event.pull_request.number }}
       run: |
         bash "${{ github.action_path }}/../scripts/complete-check.sh" \
-          "oc fix" "${{ steps.check.outputs.id }}" "${{ steps.check.outputs.sha }}" \
-          "${{ github.event.issue.number || github.event.pull_request.number }}" \
-          "$JOB_STATUS"
+          "oc fix" "$CHECK_ID" "$CHECK_SHA" "$PR" "$JOB_STATUS"

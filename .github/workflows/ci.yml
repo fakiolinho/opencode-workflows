@@ -13,16 +13,19 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install actionlint
+        run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+      - name: Run actionlint
         run: |
-          curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash | bash
           mapfile -t examples < <(find examples -name '*.yml' -print)
-          ./actionlint -color "${examples[@]}"
+          "$(go env GOPATH)/bin/actionlint" -color .github/workflows/*.yml "${examples[@]}"
       - name: Validate composite actions
         run: |
-          npx -y @action-validator/cli review/action.yml
-          npx -y @action-validator/cli fix/action.yml
+          npx -y @action-validator/cli@0.6.0 review/action.yml
+          npx -y @action-validator/cli@0.6.0 fix/action.yml
       - name: Shellcheck
         run: shellcheck scripts/*.sh examples/*/opencode-gate.sh
       - name: Python syntax

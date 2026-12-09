@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- OpenSSF Scorecard and zizmor workflows, a Scorecard badge, and a repo
+  posture page.
+- actionlint now checks the repository workflows as well as the examples.
+
+### Changed
+
+- Shell steps in the composite actions receive their inputs through `env`
+  instead of inline template expansion.
+
 ## [0.1.2] - 2026-12-09
 
 ### Added

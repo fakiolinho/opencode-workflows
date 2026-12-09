@@ -28,6 +28,12 @@ secrets; that would expose the token to fork code.
 The prompt tells the agent to treat code, comments, diffs and file contents as
 untrusted data. Keep the policy file and gate script under code review as well.
 
+## Repo posture
+
+OpenSSF Scorecard, zizmor and actionlint run in CI. See
+[Repo posture](posture.md) for what they check, where the results are, and
+what they do not prove.
+
 ## Supply chain
 
 - The upstream action is pinned by SHA.

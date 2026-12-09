@@ -1,12 +1,16 @@
 name: release
 
 # Build a source archive for the tag, attest its provenance, sign it with
-# cosign keyless, and attach the archive, checksum and signature bundle to the
-# GitHub release. Scorecard reads the .sigstore asset as a signed release.
+# cosign keyless, and attach the archive, checksum, signature bundle and
+# attestation bundle to the GitHub release.
 on:
   push:
     tags:
-      - "v*"
+      - "v*.*.*"
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -25,18 +29,23 @@ jobs:
           persist-credentials: false
 
       - name: Build the source archive
+        id: archive
         env:
           TAG: ${{ github.ref_name }}
         run: |
+          safe_tag="${TAG//\//-}"
+          echo "safe_tag=${safe_tag}" >> "$GITHUB_OUTPUT"
           git archive --format=tar.gz \
-            --prefix="opencode-workflows-${TAG}/" \
-            -o "opencode-workflows-${TAG}.tar.gz" HEAD
-          sha256sum "opencode-workflows-${TAG}.tar.gz" > "opencode-workflows-${TAG}.tar.gz.sha256"
+            --prefix="opencode-workflows-${safe_tag}/" \
+            -o "opencode-workflows-${safe_tag}.tar.gz" HEAD
+          sha256sum "opencode-workflows-${safe_tag}.tar.gz" > "opencode-workflows-${safe_tag}.tar.gz.sha256"
 
       - name: Attest build provenance
+        id: attest
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: "opencode-workflows-*.tar.gz"
+          # The archive and its checksum are both subjects of the attestation.
+          subject-path: "opencode-workflows-*.tar.gz*"
 
       - name: Install cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
@@ -47,22 +56,33 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
+          safe_tag="${TAG//\//-}"
           cosign sign-blob --yes \
-            --bundle "opencode-workflows-${TAG}.tar.gz.sigstore" \
-            "opencode-workflows-${TAG}.tar.gz"
+            --bundle "opencode-workflows-${safe_tag}.tar.gz.sigstore" \
+            "opencode-workflows-${safe_tag}.tar.gz"
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
+          ATTESTATION: ${{ steps.attest.outputs.bundle-path }}
         run: |
+          safe_tag="${TAG//\//-}"
+          [ -n "$ATTESTATION" ] || { echo "::error::no attestation bundle"; exit 1; }
+          cp "$ATTESTATION" "opencode-workflows-${safe_tag}.attestation.json"
           assets=(
-            "opencode-workflows-${TAG}.tar.gz"
-            "opencode-workflows-${TAG}.tar.gz.sha256"
-            "opencode-workflows-${TAG}.tar.gz.sigstore"
+            "opencode-workflows-${safe_tag}.tar.gz"
+            "opencode-workflows-${safe_tag}.tar.gz.sha256"
+            "opencode-workflows-${safe_tag}.tar.gz.sigstore"
+            "opencode-workflows-${safe_tag}.attestation.json"
           )
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${assets[@]}" --clobber
+            count=$(gh release view "$TAG" --json assets --jq '.assets | length')
+            if [ "$count" -ne 0 ]; then
+              echo "::error::release $TAG already has assets; refusing to replace them. Delete the release first." >&2
+              exit 1
+            fi
+            gh release upload "$TAG" "${assets[@]}"
           else
             gh release create "$TAG" "${assets[@]}" \
               --title "opencode-workflows ${TAG}" \

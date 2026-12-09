@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: fakiolinho/opencode-workflows/review@86312b775cf9205858ab6baed37d112fed09cc0b # v0.1.4
+      - uses: fakiolinho/opencode-workflows/review@7350b9d8c23acec7d6069f16fbc40d87c1b24a19 # v0.2.0
         with:
           openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
           policy-file: .github/opencode-policy.md
@@ -55,7 +55,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - uses: fakiolinho/opencode-workflows/fix@86312b775cf9205858ab6baed37d112fed09cc0b # v0.1.4
+      - uses: fakiolinho/opencode-workflows/fix@7350b9d8c23acec7d6069f16fbc40d87c1b24a19 # v0.2.0
         with:
           openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
           gate-script: scripts/opencode-gate.sh

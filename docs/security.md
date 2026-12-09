@@ -28,25 +28,6 @@ secrets; that would expose the token to fork code.
 The prompt tells the agent to treat code, comments, diffs and file contents as
 untrusted data. Keep the policy file and gate script under code review as well.
 
-## Post-quantum badge
-
-The README badge is produced by
-[`fakiolinho/pq-doctor`](https://github.com/fakiolinho/pq-doctor). Its reusable
-`pq-badge.yml` workflow probes
-`https://fakiolinho.github.io/opencode-workflows/`, gates the result at 100%
-coverage with `--strict`, and publishes `pq.json` to the `badges` branch.
-
-- The target is fixed in `.github/workflows/post-quantum.yml`, not built from
-  event data.
-- The reusable workflow is pinned by commit SHA, and the installed `pq-doctor`
-  release is pinned by version.
-- The badge message is binary: `passing` only when every judged row is PQ
-  ready, otherwise `failing`. The coverage percentage is a remediation
-  metric, not a security grade, so it stays in the report and not on the
-  badge.
-- A pull request cannot update it: the publish step runs on `schedule` and
-  `workflow_dispatch` only.
-
 ## Supply chain
 
 - The upstream action is pinned by SHA.

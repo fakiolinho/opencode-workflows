@@ -74,10 +74,9 @@ runs:
         GH_TOKEN: ${{ inputs.github-token || github.token }}
         PR: ${{ github.event.issue.number || github.event.pull_request.number }}
       run: |
-        base=$(gh pr view "$PR" --json baseRepositoryOwner --jq .baseRepositoryOwner.login)
-        head=$(gh pr view "$PR" --json headRepositoryOwner --jq .headRepositoryOwner.login)
-        if [ "$base" != "$head" ]; then
-          echo "::error::oc fix supports same-repository pull requests only (${head} -> ${base})." >&2
+        cross=$(gh pr view "$PR" --json isCrossRepository --jq .isCrossRepository)
+        if [ "$cross" = "true" ]; then
+          echo "::error::oc fix supports same-repository pull requests only." >&2
           exit 1
         fi
         branch=$(gh pr view "$PR" --json headRefName --jq .headRefName)

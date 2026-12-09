@@ -24,6 +24,11 @@ go vet ./...
 go test ./...
 ```
 
+The PHP part defaults to `pre-commit` and checks staged files. The hook sets
+`OPENCODE_GATE_MODE=pre-commit`; the final gate uses `OPENCODE_GATE_MODE=final`,
+derives the base from `OPENCODE_BASE_REF`/`GITHUB_BASE_REF`, and runs full
+phpstan. The Go commands run in both modes.
+
 Add Postgres/Redis services and `php artisan migrate --force` if the Laravel
 side needs them, as in the [Laravel/PHP recipe](laravel-php.md).
 

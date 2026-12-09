@@ -94,6 +94,9 @@ The caller keeps its services, toolchain setup and gate. The action keeps the co
 | `require-write-access` | `true` | Require the commenter to have write access |
 | `allowed-users` | empty | Comma-separated allowed users |
 
+Trigger phrases are matched on word boundaries; `doc review` does not start a
+review.
+
 ### `fix`
 
 ```yaml
@@ -124,6 +127,11 @@ The caller keeps its services, toolchain setup and gate. The action keeps the co
 
 - `OPENCODE_GATE_MODE=pre-commit` is used by the pre-commit hook. Use staged files.
 - `OPENCODE_GATE_MODE=final` is used before the agent finishes. Run the full or PR-scoped gate.
+
+The script should default to `pre-commit` when `OPENCODE_GATE_MODE` is unset,
+and fail closed in CI when it is missing. In `final` mode, derive the base from
+`OPENCODE_BASE_REF` or `GITHUB_BASE_REF` (default `main`; `main` and
+`origin/main` are both accepted).
 
 The hook also blocks `.github/workflows/**` changes. Workflow edits stay with the maintainer.
 
@@ -180,6 +188,36 @@ Enable GitHub Pages from the `gh-pages` branch if the site is not live yet.
 - `v0.1.0` is the first release.
 - Pin `@v0.1.3` or a commit SHA in production.
 - The upstream `anomalyco/opencode/github` is pinned by SHA in both actions.
+
+## Verify a release
+
+Each `v*.*.*` tag publishes:
+
+- `opencode-workflows-<tag>.tar.gz`
+- `opencode-workflows-<tag>.tar.gz.sha256`
+- `opencode-workflows-<tag>.tar.gz.sigstore`
+- `opencode-workflows-<tag>.attestation.json`
+
+Verify the archive with cosign:
+
+```sh
+cosign verify-blob \
+  --bundle opencode-workflows-v0.1.4.tar.gz.sigstore \
+  --certificate-identity-regexp 'https://github.com/fakiolinho/opencode-workflows/.github/workflows/release.yml' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  opencode-workflows-v0.1.4.tar.gz
+```
+
+Verify the build provenance with the GitHub CLI:
+
+```sh
+gh attestation verify opencode-workflows-v0.1.4.tar.gz \
+  --repo fakiolinho/opencode-workflows \
+  --bundle opencode-workflows-v0.1.4.attestation.json
+```
+
+The `.sha256` file is informational and is covered by the attestation. Verify
+the archive itself with cosign; do not rely on the checksum alone.
 
 ## Security
 

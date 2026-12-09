@@ -45,7 +45,21 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Check the trigger phrase
+      id: trigger
+      shell: bash
+      env:
+        BODY: ${{ github.event.comment.body }}
+        MENTIONS: ${{ inputs.mentions }}
+      run: |
+        if bash "${{ github.action_path }}/../scripts/check-trigger.sh" "$BODY" "$MENTIONS"; then
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "run=false" >> "$GITHUB_OUTPUT"
+        fi
+
     - name: Check who may trigger the fix
+      if: steps.trigger.outputs.run == 'true'
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.github-token || github.token }}
@@ -57,6 +71,7 @@ runs:
           "$AUTHOR" "$REQUIRE_WRITE_ACCESS" "$ALLOWED_USERS"
 
     - name: Acknowledge comment
+      if: steps.trigger.outputs.run == 'true'
       continue-on-error: true
       shell: bash
       env:
@@ -71,6 +86,7 @@ runs:
         fi
 
     - name: Check out the pull request branch
+      if: steps.trigger.outputs.run == 'true'
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.github-token || github.token }}
@@ -87,6 +103,7 @@ runs:
         git branch --set-upstream-to="origin/$branch" "$branch"
 
     - name: Start fix check
+      if: steps.trigger.outputs.run == 'true'
       id: check
       continue-on-error: true
       shell: bash
@@ -98,19 +115,21 @@ runs:
           "oc fix" "OpenCode fix" "Addressing the review comments..." "$PR"
 
     - name: Run repository setup
-      if: inputs.setup-command != ''
+      if: steps.trigger.outputs.run == 'true' && inputs.setup-command != ''
       shell: bash
       env:
         SETUP_COMMAND: ${{ inputs.setup-command }}
       run: bash -euo pipefail -c "$SETUP_COMMAND"
 
     - name: Configure git
+      if: steps.trigger.outputs.run == 'true'
       shell: bash
       run: |
         git config --global user.name "github-actions[bot]"
         git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
     - name: Install the pre-commit gate
+      if: steps.trigger.outputs.run == 'true'
       shell: bash
       env:
         GATE_SCRIPT: ${{ inputs.gate-script }}
@@ -118,6 +137,7 @@ runs:
         bash "${{ github.action_path }}/../scripts/install-gate.sh" "$GATE_SCRIPT"
 
     - name: Build fix prompt
+      if: steps.trigger.outputs.run == 'true'
       shell: bash
       env:
         POLICY_FILE: ${{ inputs.policy-file }}
@@ -134,6 +154,7 @@ runs:
         } >> "$GITHUB_ENV"
 
     - name: Run OpenCode fix
+      if: steps.trigger.outputs.run == 'true'
       id: opencode
       uses: anomalyco/opencode/github@77fc88c8ade8e5a620ebbe1197f3a572d29ae91a
       env:
@@ -147,7 +168,7 @@ runs:
         prompt: ${{ env.OPENCODE_PROMPT }}
 
     - name: Complete fix check
-      if: always() && steps.check.outputs.id != ''
+      if: always() && steps.trigger.outputs.run == 'true' && steps.check.outputs.id != ''
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.github-token || github.token }}

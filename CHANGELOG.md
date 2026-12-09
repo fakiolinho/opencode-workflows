@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Trigger phrases are matched on word boundaries, so `doc review` no longer
+  starts a review.
+
+### Fixed
+
+- The PHP and Laravel gate examples default to `pre-commit`, fail on a missing
+  base ref, and run full phpstan in final mode.
+- The contract documents that the fix action checks out the PR head itself.
+
 ## [0.1.3] - 2026-12-09
 
 ### Added

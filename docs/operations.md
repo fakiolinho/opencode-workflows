@@ -24,6 +24,13 @@
 Check the job permissions, the `OPENROUTER_API_KEY` secret and whether the
 commenter has write access.
 
+### `oc fix` did not start (conflicting pull request)
+
+The comment says the pull request conflicts with its base. Rebase the branch
+onto the base, push, then comment `oc fix` again. The guard exists because a
+fix written against a conflicting diff edits code the base has already moved,
+and the resulting commit cannot merge. `allow-conflicting: true` bypasses it.
+
 ### `oc fix` cannot push
 
 The token needs `contents: write`. Workflow files are blocked by design.

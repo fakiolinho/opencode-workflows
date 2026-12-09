@@ -97,6 +97,9 @@ review/fix policy. Keep it short and concrete.
 
 - `require-write-access: true` checks the commenter’s collaborator permission.
 - `allowed-users` is an optional comma-separated allowlist.
+- A pull request marked `CONFLICTING` is refused before anything runs: the
+  action comments with the reason and stops. A fix there would be written
+  against a stale diff and could not merge. `allow-conflicting: true` opts out.
 - If both are set, both must pass.
 - Trigger phrases are matched on word boundaries; `doc review` does not start
   a review.

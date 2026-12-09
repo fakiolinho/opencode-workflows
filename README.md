@@ -120,6 +120,7 @@ review.
 | `setup-command` | empty | Runs after the PR branch checkout, before the agent |
 | `require-write-access` | `true` | Require the commenter to have write access |
 | `allowed-users` | empty | Comma-separated allowed users |
+| `allow-conflicting` | `false` | Run even when the pull request conflicts with its base |
 
 ## Gate script contract
 

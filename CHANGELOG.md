@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- `oc fix` refuses a pull request that conflicts with its base: it comments
+  with the reason and stops before checkout, instead of pushing a fix written
+  against a stale diff and failing with a raw git error. `allow-conflicting:
+  true` opts out.
+
 ## [0.1.5] - 2026-12-09
 
 ### Added

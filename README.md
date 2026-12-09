@@ -10,7 +10,8 @@ Reusable **OpenCode** `oc review` and `oc fix` GitHub Actions for our repositori
 Docs: **https://fakiolinho.github.io/opencode-workflows/**
 
 - `oc review` reviews the pull request diff, posts inline findings and an `oc review` check.
-- `oc fix` works through the review threads one at a time, runs the repo gate, commits, replies with links and resolves each thread.
+- `oc fix` syncs the branch with its base, works through the review threads one at a time, runs the repo gate, commits, replies with links and resolves each thread. It also resolves bot threads that are outdated or superseded by a newer duplicate finding.
+- `oc help` posts the command list and the options on the pull request.
 
 `oc run` is still accepted as an alias for `oc review`.
 
@@ -67,7 +68,9 @@ The wrapper never replaces the engine. It adds the parts the engine does not pro
 
 4. Add the `OPENROUTER_API_KEY` repository or organisation secret.
 
-5. Comment `oc review` on a pull request, then `oc fix` after the review.
+5. Optionally copy [`examples/opencode-help.yml`](examples/opencode-help.yml) to `.github/workflows/opencode-help.yml` so `oc help` answers on pull requests. It is a separate workflow, so a help request never cancels a running review or fix.
+
+6. Comment `oc review` on a pull request, then `oc fix` after the review.
 
 The caller keeps its services, toolchain setup and gate. The action keeps the common behavior.
 
@@ -76,7 +79,7 @@ The caller keeps its services, toolchain setup and gate. The action keeps the co
 ### `review`
 
 ```yaml
-- uses: fakiolinho/opencode-workflows/review@v0.1.4
+- uses: fakiolinho/opencode-workflows/review@v0.2.0
   with:
     openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
     policy-file: .github/opencode-policy.md
@@ -101,7 +104,7 @@ review.
 ### `fix`
 
 ```yaml
-- uses: fakiolinho/opencode-workflows/fix@v0.1.4
+- uses: fakiolinho/opencode-workflows/fix@v0.2.0
   with:
     openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
     gate-script: scripts/opencode-gate.sh
@@ -122,8 +125,26 @@ review.
 | `require-write-access` | `true` | Require the commenter to have write access |
 | `allowed-users` | empty | Comma-separated allowed users |
 | `allow-conflicting` | `false` | Run even when the pull request conflicts with its base |
+| `update` | `true` | Sync the branch with its base before and after the fix |
+| `resolve-stale` | `true` | Resolve bot threads that are outdated or superseded |
 
-Both actions refuse a pull request that conflicts with its base, and post a comment explaining why and how to rebase; `allow-conflicting: true` opts out.
+`oc fix` stops and posts the conflicting files if syncing with the base
+conflicts. It never resolves a thread with a human reply, and it leaves
+`.github/workflows/**` to the maintainer.
+
+`review` and `fix` refuse a pull request that conflicts with its base, and post
+a comment explaining why and how to rebase; `allow-conflicting: true` opts out.
+
+### `help`
+
+```yaml
+- uses: fakiolinho/opencode-workflows/help@v0.2.0
+```
+
+`oc help` posts one comment with the commands and options, and updates that
+comment instead of adding another one. Use the separate
+[`examples/opencode-help.yml`](examples/opencode-help.yml) workflow; it does not
+need `OPENROUTER_API_KEY`.
 
 ## Gate script contract
 
@@ -193,7 +214,7 @@ Enable GitHub Pages from the `gh-pages` branch if the site is not live yet.
 ## Versioning
 
 - `v0.1.0` is the first release.
-- Pin `@v0.1.4` or a commit SHA in production.
+- Pin `@v0.2.0` or a commit SHA in production.
 - The upstream `anomalyco/opencode/github` is pinned by SHA in both actions.
 
 ## Verify a release

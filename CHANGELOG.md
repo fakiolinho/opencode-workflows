@@ -2,8 +2,20 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
 ### Added
 
+- `oc help`: posts one comment with the commands and options, and updates it
+  instead of adding another. It runs from a separate workflow, needs no
+  OpenRouter key, and never cancels a running review or fix.
+- `oc fix` merges the base branch into the PR head before the agent and again
+  before the final check if the base moved. The merge is never forced; a
+  conflict aborts and lists the files without pushing. `update: false` opts
+  out.
+- `oc fix` resolves bot-authored threads that are outdated or superseded by a
+  newer duplicate finding, and never resolves a thread with a human reply.
+  `resolve-stale: false` opts out.
 - `oc review`/`oc run` and `oc fix` refuse a pull request that conflicts with
   its base. They post one comment naming the base branch, explaining that no CI
   runs on a conflicting pull request, giving the rebase commands and asking for
@@ -11,6 +23,13 @@
   pushed a fix written against a stale diff and failed with a raw git error.
   `allow-conflicting: true` opts out.
 - `scripts/check-mergeable.sh`, shared by both actions, with tests.
+- `scripts/sync-base.sh`, `scripts/resolve-stale.py` and the `help` action,
+  with tests.
+
+### Changed
+
+- `setup-command` now runs after the base sync, so migrations and dependency
+  installs see the same tree as the agent.
 
 ## [0.1.5] - 2026-12-09
 

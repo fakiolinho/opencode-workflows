@@ -1,6 +1,6 @@
 # opencode-workflows
 
-**Reusable OpenCode `oc review` and `oc fix` GitHub Actions for every repo we ship.**
+**Reusable OpenCode `oc review`, `oc fix` and `oc help` GitHub Actions for every repo we ship.**
 
 <div class="hero" markdown>
 A shared harness around [`anomalyco/opencode/github`](https://github.com/anomalyco/opencode/tree/latest/github).
@@ -21,7 +21,11 @@ The engine stays upstream; the policy, gates, checks and thread handling live he
 
 -   **`oc fix`**
     ---
-    Thread-by-thread fixes, a pre-commit gate, commit/reply/resolve and an `oc fix` check.
+    Base sync, thread-by-thread fixes, a pre-commit gate, commit/reply/resolve, stale bot-thread cleanup and an `oc fix` check.
+
+-   **`oc help`**
+    ---
+    One updatable comment with the commands and options, without an OpenRouter key.
 
 -   **Repo policy**
     ---
@@ -54,20 +58,26 @@ your repo                        policy + gate
 ## Quick start
 
 ```yaml
-- uses: fakiolinho/opencode-workflows/review@v0.1.4
+- uses: fakiolinho/opencode-workflows/review@v0.2.0
   with:
     openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
     policy-file: .github/opencode-policy.md
 ```
 
 ```yaml
-- uses: fakiolinho/opencode-workflows/fix@v0.1.4
+- uses: fakiolinho/opencode-workflows/fix@v0.2.0
   with:
     openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
     gate-script: scripts/opencode-gate.sh
     setup-command: npm ci
     policy-file: .github/opencode-policy.md
 ```
+
+```yaml
+- uses: fakiolinho/opencode-workflows/help@v0.2.0
+```
+
+`oc help` runs from a separate workflow, so it never cancels a review or fix.
 
 Copy a full caller from [the examples](https://github.com/fakiolinho/opencode-workflows/tree/main/examples)
 for Rust, Laravel/PHP, JavaScript, TypeScript, Vite, React, Nuxt, Next.js, Python, Ruby, Django, FastAPI, Laravel + Rust or Laravel + Go.

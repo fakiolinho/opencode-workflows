@@ -45,6 +45,14 @@ inputs:
     description: Run the fix even when the pull request conflicts with its base
     required: false
     default: "false"
+  update:
+    description: Sync the pull request branch with its base before and after the fix
+    required: false
+    default: "true"
+  resolve-stale:
+    description: Resolve bot review threads that are outdated or superseded
+    required: false
+    default: "true"
 
 runs:
   using: composite
@@ -129,19 +137,28 @@ runs:
         bash "${{ github.action_path }}/../scripts/start-check.sh" \
           "oc fix" "OpenCode fix" "Addressing the review comments..." "$PR"
 
-    - name: Run repository setup
-      if: steps.trigger.outputs.run == 'true' && inputs.setup-command != ''
-      shell: bash
-      env:
-        SETUP_COMMAND: ${{ inputs.setup-command }}
-      run: bash -euo pipefail -c "$SETUP_COMMAND"
-
     - name: Configure git
       if: steps.trigger.outputs.run == 'true'
       shell: bash
       run: |
         git config --global user.name "github-actions[bot]"
         git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+    - name: Sync with the base branch
+      if: steps.trigger.outputs.run == 'true' && inputs.update == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token || github.token }}
+        PR: ${{ github.event.issue.number || github.event.pull_request.number }}
+      run: |
+        bash "${{ github.action_path }}/../scripts/sync-base.sh" "$PR" "oc fix" true
+
+    - name: Run repository setup
+      if: steps.trigger.outputs.run == 'true' && inputs.setup-command != ''
+      shell: bash
+      env:
+        SETUP_COMMAND: ${{ inputs.setup-command }}
+      run: bash -euo pipefail -c "$SETUP_COMMAND"
 
     - name: Install the pre-commit gate
       if: steps.trigger.outputs.run == 'true'
@@ -182,12 +199,68 @@ runs:
         mentions: ${{ inputs.mentions }}
         prompt: ${{ env.OPENCODE_PROMPT }}
 
+    - name: Sync again with the base branch
+      id: sync2
+      if: steps.trigger.outputs.run == 'true' && inputs.update == 'true' && steps.opencode.outcome == 'success'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token || github.token }}
+        PR: ${{ github.event.issue.number || github.event.pull_request.number }}
+      run: |
+        bash "${{ github.action_path }}/../scripts/sync-base.sh" "$PR" "oc fix" false
+
+    - name: Re-run the gate after syncing the base
+      id: gate2
+      if: steps.sync2.outputs.merged == 'true'
+      shell: bash
+      env:
+        GATE_SCRIPT: ${{ inputs.gate-script }}
+      run: OPENCODE_GATE_MODE=final bash "$GATE_SCRIPT"
+
+    - name: Push the synced branch
+      id: push2
+      if: steps.sync2.outputs.merged == 'true' && steps.gate2.outcome == 'success'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token || github.token }}
+        PR: ${{ github.event.issue.number || github.event.pull_request.number }}
+      run: |
+        branch=$(gh pr view "$PR" --json headRefName --jq .headRefName)
+        git push origin "HEAD:$branch"
+
+    - name: Resolve stale bot threads
+      id: stale
+      if: steps.trigger.outputs.run == 'true' && inputs.resolve-stale == 'true' && steps.opencode.outcome == 'success' && steps.sync2.outcome != 'failure' && steps.gate2.outcome != 'failure' && steps.push2.outcome != 'failure'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token || github.token }}
+        PR: ${{ github.event.issue.number || github.event.pull_request.number }}
+      run: |
+        python3 "${{ github.action_path }}/../scripts/resolve-stale.py" "$PR"
+
+    - name: Decide the fix outcome
+      id: outcome
+      if: always() && steps.trigger.outputs.run == 'true'
+      shell: bash
+      env:
+        OPENCODE: ${{ steps.opencode.outcome }}
+        SYNC2: ${{ steps.sync2.outcome }}
+        GATE2: ${{ steps.gate2.outcome }}
+        PUSH2: ${{ steps.push2.outcome }}
+        STALE: ${{ steps.stale.outcome }}
+      run: |
+        if [ "$OPENCODE" = "success" ] && [ "$SYNC2" != "failure" ] && [ "$GATE2" != "failure" ] && [ "$PUSH2" != "failure" ] && [ "$STALE" != "failure" ]; then
+          echo "state=success" >> "$GITHUB_OUTPUT"
+        else
+          echo "state=failure" >> "$GITHUB_OUTPUT"
+        fi
+
     - name: Complete fix check
       if: always() && steps.trigger.outputs.run == 'true' && steps.check.outputs.id != ''
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.github-token || github.token }}
-        JOB_STATUS: ${{ steps.opencode.outcome }}
+        JOB_STATUS: ${{ steps.outcome.outputs.state }}
         CHECK_ID: ${{ steps.check.outputs.id }}
         CHECK_SHA: ${{ steps.check.outputs.sha }}
         PR: ${{ github.event.issue.number || github.event.pull_request.number }}

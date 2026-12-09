@@ -26,10 +26,11 @@ jobs:
         run: |
           npx -y @action-validator/cli@0.6.0 review/action.yml
           npx -y @action-validator/cli@0.6.0 fix/action.yml
+          npx -y @action-validator/cli@0.6.0 help/action.yml
       - name: Shellcheck
         run: shellcheck scripts/*.sh examples/*/opencode-gate.sh
       - name: Python syntax
-        run: python3 -m py_compile scripts/render-prompt.py
+        run: python3 -m py_compile scripts/*.py
       - name: YAML syntax
         run: |
           python3 - <<'PY'

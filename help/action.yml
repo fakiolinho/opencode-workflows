@@ -1,0 +1,73 @@
+name: OpenCode help
+description: Post the OpenCode command list on a pull request.
+
+inputs:
+  mentions:
+    description: Trigger phrase for the help comment
+    required: false
+    default: oc help
+  github-token:
+    description: Optional token with pull-request and issue permissions
+    required: false
+    default: ""
+  require-write-access:
+    description: Require the commenter to have write access
+    required: false
+    default: "true"
+  allowed-users:
+    description: Comma-separated users allowed to trigger the action
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Check the trigger phrase
+      id: trigger
+      shell: bash
+      env:
+        BODY: ${{ github.event.comment.body }}
+        MENTIONS: ${{ inputs.mentions }}
+      run: |
+        if bash "${{ github.action_path }}/../scripts/check-trigger.sh" "$BODY" "$MENTIONS"; then
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "run=false" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Check who may trigger help
+      if: steps.trigger.outputs.run == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token || github.token }}
+        AUTHOR: ${{ github.event.comment.user.login }}
+        REQUIRE_WRITE_ACCESS: ${{ inputs.require-write-access }}
+        ALLOWED_USERS: ${{ inputs.allowed-users }}
+      run: |
+        bash "${{ github.action_path }}/../scripts/check-permission.sh" \
+          "$AUTHOR" "$REQUIRE_WRITE_ACCESS" "$ALLOWED_USERS"
+
+    - name: Acknowledge comment
+      if: steps.trigger.outputs.run == 'true'
+      continue-on-error: true
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token || github.token }}
+        EVENT: ${{ github.event_name }}
+        COMMENT_ID: ${{ github.event.comment.id }}
+      run: |
+        if [ "$EVENT" = "pull_request_review_comment" ]; then
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pulls/comments/${COMMENT_ID}/reactions" -f content=eyes >/dev/null
+        else
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/comments/${COMMENT_ID}/reactions" -f content=eyes >/dev/null
+        fi
+
+    - name: Post or update the help comment
+      if: steps.trigger.outputs.run == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token || github.token }}
+        PR: ${{ github.event.issue.number || github.event.pull_request.number }}
+        BODY_FILE: ${{ github.action_path }}/help.md
+      run: |
+        bash "${{ github.action_path }}/../scripts/help-comment.sh" "$PR" "$BODY_FILE"

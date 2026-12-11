@@ -12,7 +12,9 @@ on:
 permissions: {}
 
 concurrency:
-  group: opencode-${{ github.event.issue.number || github.event.pull_request.number }}
+  # Only another command may cancel a running command: oc fix replies to each
+  # thread it closes, and that reply must not cancel the fix.
+  group: opencode-${{ github.event.issue.number || github.event.pull_request.number }}-${{ (contains(github.event.comment.body, 'oc review') || contains(github.event.comment.body, 'oc run') || contains(github.event.comment.body, 'oc fix')) && 'command' || 'other' }}
   cancel-in-progress: true
 
 jobs:

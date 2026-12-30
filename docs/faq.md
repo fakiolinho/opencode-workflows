@@ -2,8 +2,9 @@
 
 ### Why not use `anomalyco/opencode/github` directly?
 
-We do. It is the engine. This repository wraps it to add access control, check
-runs, repo policy, gates, thread resolution and the workflow guard.
+The upstream action selects the latest CLI at runtime. This harness installs a
+pinned CLI release and invokes its GitHub runner directly so upgrades can be
+tested with both review and fix.
 
 ### Why not a gist?
 

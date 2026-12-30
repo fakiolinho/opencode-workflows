@@ -130,18 +130,45 @@ runs:
           echo "OPENCODE_PROMPT_EOF"
         } >> "$GITHUB_ENV"
 
+    - name: Read pinned OpenCode version
+      if: steps.trigger.outputs.run == 'true'
+      id: cli
+      shell: bash
+      run: echo "version=$(cat "$GITHUB_ACTION_PATH/../scripts/opencode-version")" >> "$GITHUB_OUTPUT"
+
+    - name: Cache pinned OpenCode CLI
+      if: steps.trigger.outputs.run == 'true'
+      id: cli-cache
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: ~/.opencode/bin
+        key: opencode-github-cli-${{ runner.os }}-${{ runner.arch }}-${{ steps.cli.outputs.version }}
+
+    - name: Install pinned OpenCode CLI
+      if: steps.trigger.outputs.run == 'true' && steps.cli-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/../scripts/install-opencode.sh"
+
     - name: Run OpenCode review
       if: steps.trigger.outputs.run == 'true'
       id: opencode
-      uses: anomalyco/opencode/github@77fc88c8ade8e5a620ebbe1197f3a572d29ae91a
+      shell: bash
+      run: |
+        cli="$HOME/.opencode/bin/opencode"
+        actual=$("$cli" --version)
+        if [[ "$actual" != "$EXPECTED_VERSION" ]]; then
+          echo "::error::Expected OpenCode $EXPECTED_VERSION, found $actual"
+          exit 1
+        fi
+        exec "$cli" github run
       env:
         OPENROUTER_API_KEY: ${{ inputs.openrouter-api-key }}
         GITHUB_TOKEN: ${{ inputs.github-token || github.token }}
-      with:
-        model: ${{ inputs.model }}
-        use_github_token: true
-        mentions: ${{ inputs.mentions }}
-        prompt: ${{ env.OPENCODE_PROMPT }}
+        EXPECTED_VERSION: ${{ steps.cli.outputs.version }}
+        MODEL: ${{ inputs.model }}
+        USE_GITHUB_TOKEN: "true"
+        MENTIONS: ${{ inputs.mentions }}
+        PROMPT: ${{ env.OPENCODE_PROMPT }}
 
     - name: Complete review check
       if: always() && steps.trigger.outputs.run == 'true' && steps.check.outputs.id != ''

@@ -48,7 +48,7 @@ The engine stays upstream; the policy, gates, checks and thread handling live he
 ## Three layers
 
 ```text
-anomalyco/opencode/github@<sha>   engine
+opencode github run               engine
             ↑
 fakiolinho/opencode-workflows    harness
             ↑

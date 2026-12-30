@@ -46,7 +46,7 @@ what they do not prove.
 
 ## Supply chain
 
-- The upstream action is pinned by SHA.
+- The OpenCode CLI is pinned by release and its installer by commit SHA.
 - Pin this action by tag or SHA in callers.
 - Review changes to the gate script and policy file like any other code.
 - The catalog/workflow guard is a hard stop, not a suggestion.

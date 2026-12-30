@@ -1,7 +1,7 @@
 # Architecture
 
 ```text
-anomalyco/opencode/github@<sha>       engine
+opencode github run                   engine
               ↑
 fakiolinho/opencode-workflows         harness
   review/action.yml
@@ -14,9 +14,8 @@ repo caller workflow                  policy
 
 ## Engine
 
-The upstream action owns the OpenCode session, GitHub event context, comments,
-commit/push and authentication. We pin it by SHA in both composite actions. Do
-not fork it.
+The upstream CLI owns the OpenCode session, GitHub event context, comments,
+commit/push and authentication. Both actions use the CLI release in `scripts/opencode-version` and the upstream installer pinned by commit SHA.
 
 ## Harness
 

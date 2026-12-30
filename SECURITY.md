@@ -20,5 +20,6 @@ Fork PRs do not receive secrets and are not supported by `oc fix` in v0.1.
 
 ## Pinning
 
-Callers should pin `fakiolinho/opencode-workflows` by tag or SHA. The upstream
-`anomalyco/opencode/github` action is pinned by SHA inside both actions.
+Callers should pin `fakiolinho/opencode-workflows` by tag or SHA. Both actions
+install the OpenCode CLI release in `scripts/opencode-version`, using the
+upstream installer pinned by commit SHA in `scripts/install-opencode.sh`.

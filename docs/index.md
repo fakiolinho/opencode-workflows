@@ -3,7 +3,7 @@
 **Reusable OpenCode `oc review`, `oc fix` and `oc help` GitHub Actions for every repo we ship.**
 
 <div class="hero" markdown>
-A shared harness around [`anomalyco/opencode/github`](https://github.com/anomalyco/opencode/tree/latest/github).
+A shared harness around the pinned OpenCode CLI (`opencode github run`).
 The engine stays upstream; the policy, gates, checks and thread handling live here.
 `oc run` is accepted as an alias for `oc review`.
 </div>
@@ -48,7 +48,7 @@ The engine stays upstream; the policy, gates, checks and thread handling live he
 ## Three layers
 
 ```text
-anomalyco/opencode/github@<sha>   engine
+opencode github run               engine
             ↑
 fakiolinho/opencode-workflows    harness
             ↑

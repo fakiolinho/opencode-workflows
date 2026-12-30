@@ -5,7 +5,7 @@
 - `review` uses `contents: read`, `checks: write`, `pull-requests: write`,
   `issues: write`.
 - `fix` adds `contents: write`.
-- The upstream engine receives `GITHUB_TOKEN` with `use_github_token: true`.
+- The pinned OpenCode CLI receives `GITHUB_TOKEN` with `USE_GITHUB_TOKEN=true`.
 - A PAT or GitHub App token can be passed as `github-token`; it needs the same
   permissions.
 - `github-token` is used for the `gh` API calls. The `git push` uses the token
@@ -46,7 +46,7 @@ what they do not prove.
 
 ## Supply chain
 
-- The upstream action is pinned by SHA.
+- The OpenCode CLI is pinned by release, its installer by commit SHA, and the cache key includes the OS, architecture, libc and CPU variant.
 - Pin this action by tag or SHA in callers.
 - Review changes to the gate script and policy file like any other code.
 - The catalog/workflow guard is a hard stop, not a suggestion.

@@ -138,4 +138,4 @@ review/fix policy. Keep it short and concrete.
 
 - Tag releases (`v0.1.0`).
 - Pin the action by tag or SHA.
-- The upstream engine is pinned by SHA inside the actions.
+- Both actions run the same pinned CLI release.

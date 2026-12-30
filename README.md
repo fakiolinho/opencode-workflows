@@ -15,12 +15,12 @@ Docs: **https://fakiolinho.github.io/opencode-workflows/**
 
 `oc run` is still accepted as an alias for `oc review`.
 
-The upstream agent is [`anomalyco/opencode/github`](https://github.com/anomalyco/opencode/tree/latest/github), pinned by SHA. This repository is the policy and UX layer around it.
+The upstream agent runs through the pinned OpenCode CLI’s `github run` command. This repository is the policy and UX layer around it.
 
 ## Architecture
 
 ```text
-anomalyco/opencode/github@<sha>       engine: agent, GitHub context, commit/push
+opencode github run                   engine: agent, GitHub context, commit/push
               ↑
 fakiolinho/opencode-workflows         harness: checks, prompts, gates, threads
   review/action.yml
@@ -215,7 +215,7 @@ Enable GitHub Pages from the `gh-pages` branch if the site is not live yet.
 
 - `v0.1.0` is the first release.
 - Pin `@v0.2.0` or a commit SHA in production.
-- The upstream `anomalyco/opencode/github` is pinned by SHA in both actions.
+- Both actions use the CLI release in `scripts/opencode-version` and cache the binary by OS, architecture, libc, CPU variant and version.
 
 ## Verify a release
 

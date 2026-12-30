@@ -185,11 +185,13 @@ runs:
           echo "OPENCODE_PROMPT_EOF"
         } >> "$GITHUB_ENV"
 
-    - name: Read pinned OpenCode version
+    - name: Read pinned OpenCode version and platform
       if: steps.trigger.outputs.run == 'true'
       id: cli
       shell: bash
-      run: echo "version=$(cat "$GITHUB_ACTION_PATH/../scripts/opencode-version")" >> "$GITHUB_OUTPUT"
+      run: |
+        echo "version=$(cat "$GITHUB_ACTION_PATH/../scripts/opencode-version")" >> "$GITHUB_OUTPUT"
+        echo "platform=$(bash "$GITHUB_ACTION_PATH/../scripts/opencode-platform.sh")" >> "$GITHUB_OUTPUT"
 
     - name: Cache pinned OpenCode CLI
       if: steps.trigger.outputs.run == 'true'
@@ -197,7 +199,7 @@ runs:
       uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
       with:
         path: ~/.opencode/bin
-        key: opencode-github-cli-${{ runner.os }}-${{ runner.arch }}-${{ steps.cli.outputs.version }}
+        key: opencode-github-cli-${{ runner.os }}-${{ runner.arch }}-${{ steps.cli.outputs.platform }}-${{ steps.cli.outputs.version }}
 
     - name: Install pinned OpenCode CLI
       if: steps.trigger.outputs.run == 'true' && steps.cli-cache.outputs.cache-hit != 'true'
@@ -209,10 +211,21 @@ runs:
       id: opencode
       shell: bash
       run: |
-        cli="$HOME/.opencode/bin/opencode"
-        actual=$("$cli" --version)
-        if [[ "$actual" != "$EXPECTED_VERSION" ]]; then
-          echo "::error::Expected OpenCode $EXPECTED_VERSION, found $actual"
+        cli=""
+        found=""
+        for candidate in "$HOME/.opencode/bin/opencode" "$(command -v opencode 2>/dev/null || true)"; do
+          if [ -z "$candidate" ] || [ ! -x "$candidate" ]; then
+            continue
+          fi
+          actual=$("$candidate" --version 2>/dev/null || true)
+          if [ "$actual" = "$EXPECTED_VERSION" ]; then
+            cli="$candidate"
+            break
+          fi
+          found="${found:+$found, }$candidate ($actual)"
+        done
+        if [ -z "$cli" ]; then
+          echo "::error::Expected OpenCode $EXPECTED_VERSION, found ${found:-no binary}"
           exit 1
         fi
         exec "$cli" github run

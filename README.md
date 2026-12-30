@@ -215,7 +215,7 @@ Enable GitHub Pages from the `gh-pages` branch if the site is not live yet.
 
 - `v0.1.0` is the first release.
 - Pin `@v0.2.0` or a commit SHA in production.
-- Both actions use the CLI release in `scripts/opencode-version` and cache the binary by OS, architecture and version.
+- Both actions use the CLI release in `scripts/opencode-version` and cache the binary by OS, architecture, libc, CPU variant and version.
 
 ## Verify a release
 

@@ -32,14 +32,13 @@ List the inline review threads first:
 Work through the unresolved inline threads one at a time. For each one:
 
   1. Make the smallest change that addresses its comments.
-  2. Run the repo gate before committing:
-       OPENCODE_GATE_MODE=pre-commit bash "{{GATE_SCRIPT}}"
-     Stage and commit just that fix, then push it:
+  2. Stage just that fix and commit it. The installed pre-commit hook runs the
+     repository gate. Allow enough time for the gate when invoking git commit:
        git add -A
        git commit -m "fix: address review comment on <path>:<line>"
+     If the hook fails, address the failure, stage the correction and retry the
+     commit. Never bypass the hook with `--no-verify`. After the commit succeeds:
        git push
-     The pre-commit hook reruns the gate and blocks the commit if it fails.
-     Do not use `--no-verify`; fix the cause and commit again.
   3. Reply on that review comment with the solution and the commit that
      contains it. For a thread, reply to its first comment:
        gh api --method POST repos/{{REPO}}/pulls/{{PR}}/comments/<databaseId>/replies \

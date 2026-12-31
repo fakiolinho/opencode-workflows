@@ -37,11 +37,12 @@ class RenderPromptTest(unittest.TestCase):
         self.assertIn("Use tests.", out)
         self.assertIn("Extra rule.", out)
 
-    def test_fix_uses_the_configured_gate(self):
+    def test_fix_only_invokes_the_configured_gate_directly_in_final_mode(self):
         out = self.render("fix", gate="scripts/custom-gate.sh")
 
         self.assertNotIn("{{", out)
-        self.assertIn("scripts/custom-gate.sh", out)
+        self.assertNotIn("OPENCODE_GATE_MODE=pre-commit", out)
+        self.assertIn('OPENCODE_GATE_MODE=final bash "scripts/custom-gate.sh"', out)
 
     def test_missing_policy_is_not_an_error(self):
         out = self.render("review", policy=Path("/nonexistent/policy.md"))

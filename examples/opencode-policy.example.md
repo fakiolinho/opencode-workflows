@@ -15,7 +15,7 @@ Replace these examples with the rules that matter for this repository.
 
 - Follow the existing patterns in the touched files.
 - Keep the smallest change that addresses the comment.
-- Run the repository gate before committing.
+- Let the installed pre-commit hook validate each commit.
 - Do not edit `.github/workflows/**`; leave workflow changes for the maintainer.
 
 ## Skip
